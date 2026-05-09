@@ -1,0 +1,294 @@
+// SME Finance Assistant — Prisma schema
+// See SPECKIT.md §5 for field-level rationale.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =========================================================
+// Identity & sessions
+// =========================================================
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique // E.164 format, e.g. +250788XXXXXX
+  language  Language @default(rw)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business             Business?
+  conversationSessions ConversationSession[]
+  auditLogs            AuditLog[]
+}
+
+model ConversationSession {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state        String // free-form state machine key (e.g. AWAITING_CONFIRMATION)
+  context      Json? // arbitrary state payload (parsed amounts, pending entries)
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([userId, lastActiveAt])
+}
+
+// =========================================================
+// Business profile
+// =========================================================
+
+model Business {
+  id                String         @id @default(cuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name              String
+  rdbNumber         String?        @unique // encrypted at rest (AES-256)
+  tinNumber         String? // encrypted at rest (AES-256)
+  sector            BusinessSector
+  size              BusinessSize   @default(MICRO)
+  registeredAt      DateTime?
+  districtCode      String?
+
+  vatRegistered     Boolean        @default(false)
+  cooperativeMember Boolean        @default(false)
+  cooperativeName   String?
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  transactions BusinessTransaction[]
+  profile      BusinessProfile?
+  taxRecords   TaxRecord[]
+  invoices     Invoice[]
+  subscription Subscription?
+}
+
+model BusinessTransaction {
+  id            String        @id @default(cuid())
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  amount        Decimal       @db.Decimal(12, 2)
+  currency      String        @default("RWF")
+  direction     Direction
+  category      SMECategory
+  description   String?
+  counterparty  String?
+  paymentMethod PaymentMethod
+  provider      Provider?
+  txnRef        String?
+  receiptRef    String?
+  occurredAt    DateTime
+  createdAt     DateTime      @default(now())
+  deletedAt     DateTime?
+
+  @@index([businessId, occurredAt])
+  @@index([businessId, category])
+  @@index([businessId, direction, occurredAt])
+}
+
+model BusinessProfile {
+  id                    String    @id @default(cuid())
+  businessId            String    @unique
+  business              Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  avgMonthlyRevenue     Decimal?  @db.Decimal(12, 2)
+  avgMonthlyExpenses    Decimal?  @db.Decimal(12, 2)
+  avgMonthlyProfit      Decimal?  @db.Decimal(12, 2)
+  profitMargin          Decimal?  @db.Decimal(5, 2)
+  revenueStabilityScore Int?
+  loanReadinessScore    Int?
+  lastComputedAt        DateTime?
+  updatedAt             DateTime  @updatedAt
+}
+
+// =========================================================
+// Tax & compliance
+// =========================================================
+
+model TaxRecord {
+  id              String    @id @default(cuid())
+  businessId      String
+  business        Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  taxType         TaxType
+  period          String // "2026-Q1" or "2026-04"
+  dueDate         DateTime
+  status          TaxStatus @default(PENDING)
+  estimatedAmount Decimal?  @db.Decimal(12, 2)
+  filedAt         DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+
+  @@index([businessId, dueDate])
+}
+
+// =========================================================
+// Invoicing
+// =========================================================
+
+model Invoice {
+  id            String        @id @default(cuid())
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  invoiceNumber String        @unique // INV-2026-0001
+  customerName  String
+  customerPhone String?
+  items         Json // Array<{description, qty, unitPrice, total}>
+  subtotal      Decimal       @db.Decimal(12, 2)
+  vatAmount     Decimal       @default(0) @db.Decimal(12, 2)
+  total         Decimal       @db.Decimal(12, 2)
+  status        InvoiceStatus @default(DRAFT)
+  issuedAt      DateTime      @default(now())
+  dueAt         DateTime?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@index([businessId, issuedAt])
+}
+
+// =========================================================
+// Subscription
+// =========================================================
+
+model Subscription {
+  id            String             @id @default(cuid())
+  businessId    String             @unique
+  business      Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  tier          SubscriptionTier   @default(FREE)
+  status        SubscriptionStatus @default(ACTIVE)
+  startedAt     DateTime           @default(now())
+  expiresAt     DateTime?
+  paymentMethod PaymentMethod?
+  lastPaymentAt DateTime?
+  lastPaymentRef String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+// =========================================================
+// Audit log
+// =========================================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // e.g. REPORT_GENERATED, BUSINESS_UPDATED
+  detail    Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+// =========================================================
+// Enums
+// =========================================================
+
+enum Language {
+  rw
+  en
+  fr
+}
+
+enum BusinessSector {
+  TRADE
+  SERVICE
+  AGRICULTURE
+  MANUFACTURING
+  HOSPITALITY
+  OTHER
+}
+
+enum BusinessSize {
+  MICRO
+  SMALL
+  MEDIUM
+}
+
+enum Direction {
+  INBOUND
+  OUTBOUND
+}
+
+enum PaymentMethod {
+  MOMO
+  CASH
+  BANK
+  CHEQUE
+}
+
+enum Provider {
+  MTN
+  AIRTEL
+}
+
+enum TaxType {
+  VAT
+  INCOME_TAX
+  WITHHOLDING
+  PAYE
+  TURNOVER_TAX
+}
+
+enum TaxStatus {
+  PENDING
+  FILED
+  OVERDUE
+  WAIVED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum SubscriptionTier {
+  FREE
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE
+  EXPIRED
+  CANCELLED
+}
+
+enum SMECategory {
+  // Income
+  SALES_REVENUE
+  SERVICE_REVENUE
+  RENTAL_INCOME
+  LOAN_RECEIVED
+  GRANT_RECEIVED
+  OTHER_INCOME
+
+  // Expense
+  STOCK_PURCHASE
+  RAW_MATERIALS
+  RENT
+  UTILITIES
+  STAFF_WAGES
+  TRANSPORT
+  MARKETING
+  EQUIPMENT
+  LOAN_REPAYMENT
+  TAX_PAYMENT
+  MOBILE_MONEY_FEES
+  OTHER_EXPENSE
+}

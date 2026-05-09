@@ -1,0 +1,10 @@
+{
+  "name": "@sme/config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./index.js",
+  "files": [
+    "eslint-base.mjs",
+    "tsconfig.base.json"
+  ]
+}
