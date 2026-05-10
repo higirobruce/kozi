@@ -1,9 +1,8 @@
 'use client';
 
-import { Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { PdfDownloadButton } from '@/components/upgrade/PdfDownloadButton';
 
 type LoanScore = {
   score: number;
@@ -78,14 +77,13 @@ export function LoanReadinessCard({ score }: { score: LoanScore }) {
       </CardContent>
 
       <CardFooter className="justify-end">
-        <a
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        <PdfDownloadButton
           href="/api/sme/report/loan"
-          target="_blank"
-          rel="noreferrer"
+          filename="loan-package.pdf"
+          upgradeTitle="Loan package is a Premium feature"
         >
-          <Download className="mr-2 h-4 w-4" /> Download package
-        </a>
+          Download package
+        </PdfDownloadButton>
       </CardFooter>
     </Card>
   );

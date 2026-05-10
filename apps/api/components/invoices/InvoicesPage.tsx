@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Check,
-  Download,
   Pencil,
   Send,
   Trash2,
@@ -15,9 +14,9 @@ import { cn } from '@/lib/utils';
 import { fmtDate, fmtRwf } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PdfDownloadButton } from '@/components/upgrade/PdfDownloadButton';
 
 type InvoiceStatus = 'DRAFT' | 'SENT' | 'PAID' | 'OVERDUE' | 'CANCELLED';
 
@@ -292,14 +291,13 @@ function ExpandedActions({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <a
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        <PdfDownloadButton
           href={`/api/sme/invoice/${invoice.id}/pdf`}
-          target="_blank"
-          rel="noreferrer"
+          filename={`${invoice.invoiceNumber}.pdf`}
+          upgradeTitle="Invoice PDFs are a Premium feature"
         >
-          <Download className="mr-2 h-3.5 w-3.5" /> PDF
-        </a>
+          PDF
+        </PdfDownloadButton>
         {canMarkSent && (
           <Button
             size="sm"

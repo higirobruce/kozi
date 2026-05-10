@@ -1,10 +1,10 @@
 'use client';
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Download, TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { PdfDownloadButton } from '@/components/upgrade/PdfDownloadButton';
 import { fmtPct, fmtRwf, humanCategory } from '@/lib/format';
 
 type PLData = {
@@ -91,14 +91,13 @@ export function PLCard({ pl }: { pl: PLData }) {
       </CardContent>
 
       <CardFooter className="flex-wrap justify-end gap-2">
-        <a
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        <PdfDownloadButton
           href={`/api/sme/report/pl?year=${pl.year}&month=${pl.month}`}
-          target="_blank"
-          rel="noreferrer"
+          filename={`pl-${pl.period}.pdf`}
+          upgradeTitle="P&L PDF is a Premium feature"
         >
-          <Download className="mr-2 h-4 w-4" /> Download PDF
-        </a>
+          Download PDF
+        </PdfDownloadButton>
       </CardFooter>
     </Card>
   );
