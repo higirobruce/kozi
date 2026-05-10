@@ -3,6 +3,7 @@ import { ZodError, z } from 'zod';
 import { prisma } from '@sme/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { createInvoice } from '@/lib/sme/invoice';
+import { checkPremiumGate } from '@/lib/sme/subscription';
 import { fromZodError } from '@/lib/api/respond';
 
 const Body = z.object({
@@ -32,6 +33,12 @@ export async function POST(req: Request) {
     if (err instanceof ZodError) return fromZodError(err);
     return NextResponse.json({ error: 'INVALID_BODY' }, { status: 400 });
   }
+
+  const gate = await checkPremiumGate({
+    businessId: caller.ctx.businessId,
+    gate: 'INVOICE_LIMIT',
+  });
+  if (!gate.ok) return gate.response;
 
   const business = await prisma.business.findUnique({
     where: { id: caller.ctx.businessId },

@@ -5,6 +5,7 @@ import { prisma } from '@sme/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { computePLFromTransactions } from '@/lib/sme/pl';
 import { getLoanScoreForBusiness } from '@/lib/sme/loan';
+import { checkPremiumGate } from '@/lib/sme/subscription';
 import { generateLoanPackageNarrative } from '@/lib/ai/narratives';
 import { fromZodError } from '@/lib/api/respond';
 import {
@@ -79,6 +80,12 @@ export async function GET(req: Request) {
     if (err instanceof ZodError) return fromZodError(err);
     return NextResponse.json({ error: 'INVALID_QUERY' }, { status: 400 });
   }
+
+  const gate = await checkPremiumGate({
+    businessId: caller.ctx.businessId,
+    gate: 'LOAN_PACKAGE',
+  });
+  if (!gate.ok) return gate.response;
 
   const business = await prisma.business.findUnique({
     where: { id: caller.ctx.businessId },

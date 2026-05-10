@@ -3,6 +3,7 @@ import { ZodError, z } from 'zod';
 import { Prisma, prisma } from '@sme/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { resolveCategory } from '@/lib/sme/classifier';
+import { checkPremiumGate } from '@/lib/sme/subscription';
 import { fromZodError } from '@/lib/api/respond';
 
 const SME_CATEGORIES = [
@@ -51,6 +52,12 @@ export async function POST(req: Request) {
     if (err instanceof ZodError) return fromZodError(err);
     return NextResponse.json({ error: 'INVALID_BODY' }, { status: 400 });
   }
+
+  const gate = await checkPremiumGate({
+    businessId: caller.ctx.businessId,
+    gate: 'TRANSACTION_LIMIT',
+  });
+  if (!gate.ok) return gate.response;
 
   if (body.paymentMethod !== 'MOMO' && body.provider) {
     return NextResponse.json(

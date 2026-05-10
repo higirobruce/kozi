@@ -62,11 +62,12 @@ model Business {
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
-  transactions BusinessTransaction[]
-  profile      BusinessProfile?
-  taxRecords   TaxRecord[]
-  invoices     Invoice[]
-  subscription Subscription?
+  transactions  BusinessTransaction[]
+  profile       BusinessProfile?
+  taxRecords    TaxRecord[]
+  invoices      Invoice[]
+  subscription  Subscription?
+  notifications Notification[]
 }
 
 model BusinessTransaction {
@@ -178,6 +179,32 @@ model Subscription {
 // =========================================================
 // Audit log
 // =========================================================
+
+// =========================================================
+// Notifications (proactive alerts)
+// =========================================================
+
+model Notification {
+  id         String           @id @default(cuid())
+  businessId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  kind       NotificationKind
+  title      String
+  body       String
+  payload    Json?
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([businessId, readAt, createdAt])
+}
+
+enum NotificationKind {
+  PL_DIGEST
+  TAX_DEADLINE
+  WEEKLY_REVENUE
+  LOW_MARGIN
+}
 
 model AuditLog {
   id        String   @id @default(cuid())

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { normalizeRwandaPhone } from '@/lib/auth/phone';
 import { generateOTP, sendOTP, storeOTP } from '@/lib/auth/otp';
+import { RATE_LIMITS, consumeRateLimit } from '@/lib/api/rate-limit';
 
 const Body = z.object({
   phone: z.string().min(7, 'Phone is required'),
@@ -24,6 +25,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+
+  const limit = await consumeRateLimit(RATE_LIMITS.OTP_SEND_PER_PHONE, phone);
+  if (!limit.ok) return limit.response;
 
   const otp = generateOTP();
   await storeOTP(phone, otp);

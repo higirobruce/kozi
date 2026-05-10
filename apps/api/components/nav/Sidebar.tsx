@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Calendar, FileText, Home, Receipt, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { humanCategory } from '@/lib/format';
+import { SubscriptionBadge, type SubscriptionSummary } from './SubscriptionBadge';
 
 const NAV: Array<{ label: string; href: string; icon: React.ElementType }> = [
   { label: 'Chat', href: '/sme', icon: Home },
@@ -17,10 +18,12 @@ export function Sidebar({
   businessName,
   sector,
   phone,
+  subscription,
 }: {
   businessName: string;
   sector: string;
   phone: string;
+  subscription: SubscriptionSummary;
 }) {
   return (
     <aside className="hidden w-64 shrink-0 border-r bg-muted/30 md:flex md:flex-col">
@@ -30,6 +33,9 @@ export function Sidebar({
           {businessName}
         </p>
         <p className="text-[11px] text-muted-foreground">{humanCategory(sector)}</p>
+        <div className="mt-3">
+          <SubscriptionBadge subscription={subscription} />
+        </div>
       </div>
 
       <nav className="flex-1 px-2 py-3">

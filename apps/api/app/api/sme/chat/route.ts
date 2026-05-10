@@ -21,6 +21,7 @@ import {
   setConvState,
 } from '@/lib/ai/session-store';
 import { type ChatEvent, encodeEvent, sseHeaders } from '@/lib/ai/sse';
+import { RATE_LIMITS, consumeRateLimit } from '@/lib/api/rate-limit';
 
 const Body = z.object({
   message: z.string().min(1).max(2000),
@@ -32,6 +33,9 @@ export async function POST(req: Request) {
   if (!caller.ok) {
     return Response.json({ error: caller.error }, { status: caller.status });
   }
+
+  const limit = await consumeRateLimit(RATE_LIMITS.CHAT_PER_USER, caller.ctx.userId);
+  if (!limit.ok) return limit.response;
 
   let body: z.infer<typeof Body>;
   try {
