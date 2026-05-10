@@ -10,6 +10,7 @@ import { runMonthlyPLDigest } from './jobs/monthly-pl-digest';
 import { runTaxDeadlineWarnings } from './jobs/tax-deadline';
 import { runWeeklyRevenueDigest } from './jobs/weekly-revenue';
 import { runLowMarginAlert } from './jobs/low-margin';
+import { runInvoiceOverdueSweep } from './jobs/invoice-overdue';
 
 const TZ = process.env.TZ ?? 'Africa/Kigali';
 
@@ -22,6 +23,7 @@ const CRON_SCHEDULES: Array<{ name: NotifJobName; pattern: string }> = [
   { name: 'tax-deadline-warning', pattern: '0 9 * * *' }, // daily 09:00
   { name: 'weekly-revenue-digest', pattern: '0 8 * * 1' }, // Monday 08:00
   { name: 'low-margin-alert', pattern: '0 20 * * *' }, // daily 20:00
+  { name: 'invoice-overdue-sweep', pattern: '0 7 * * *' }, // daily 07:00
 ];
 
 export async function registerSchedules(): Promise<void> {
@@ -57,6 +59,9 @@ export function startWorker(): Worker<NotifJobData, void, NotifJobName> {
           break;
         case 'low-margin-alert':
           result = await runLowMarginAlert();
+          break;
+        case 'invoice-overdue-sweep':
+          result = await runInvoiceOverdueSweep();
           break;
         default:
           throw new Error(`Unknown job ${job.name}`);

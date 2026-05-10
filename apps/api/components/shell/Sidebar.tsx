@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, LogOut, MessageSquare, Plus, Trash2, Wallet, Zap } from 'lucide-react';
+import Link from 'next/link';
+import { Bell, LogOut, MessageSquare, Plus, Receipt, Trash2, Wallet, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from './BrandMark';
@@ -91,6 +92,14 @@ export function Sidebar({
       </nav>
 
       <div className="mt-4 space-y-3 border-t border-border/40 pt-4">
+        <Link
+          href="/sme/invoices"
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition hover:bg-surface-soft/50 hover:text-foreground"
+        >
+          <Receipt className="h-3.5 w-3.5 opacity-70" />
+          Invoices
+        </Link>
+
         <div className="flex items-center gap-2 text-xs">
           <StatPill icon={Wallet} value={subscription.transactionsThisMonth} label="txns this month" />
           <StatPill icon={Zap} value={subscription.freeLimitRemaining} label="free left" />

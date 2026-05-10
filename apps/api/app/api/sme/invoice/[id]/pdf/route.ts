@@ -1,0 +1,167 @@
+import { NextResponse } from 'next/server';
+import PDFDocument from 'pdfkit';
+import { prisma } from '@sme/db';
+import { getCallerContext } from '@/lib/sme/business-context';
+import { checkPremiumGate } from '@/lib/sme/subscription';
+import {
+  drawDivider,
+  drawKeyValueTable,
+  fmtRwf,
+  pdfToBuffer,
+} from '@/lib/pdf/helpers';
+
+export const runtime = 'nodejs';
+
+type InvoiceItem = { description: string; qty: number; unitPrice: number; total: number };
+
+export async function GET(_req: Request, { params }: { params: { id: string } }) {
+  const caller = await getCallerContext();
+  if (!caller.ok) return NextResponse.json({ error: caller.error }, { status: caller.status });
+
+  const gate = await checkPremiumGate({
+    businessId: caller.ctx.businessId,
+    gate: 'PDF_DOWNLOAD',
+  });
+  if (!gate.ok) return gate.response;
+
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: params.id },
+    include: { business: { select: { name: true, sector: true, vatRegistered: true } } },
+  });
+  if (!invoice || invoice.businessId !== caller.ctx.businessId) {
+    return NextResponse.json({ error: 'INVOICE_NOT_FOUND' }, { status: 404 });
+  }
+
+  await prisma.auditLog.create({
+    data: {
+      userId: caller.ctx.userId,
+      action: 'REPORT_GENERATED',
+      detail: {
+        type: 'INVOICE',
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoiceNumber,
+      },
+    },
+  });
+
+  const items = (invoice.items as unknown as InvoiceItem[]) ?? [];
+  const subtotal = Number(invoice.subtotal);
+  const vatAmount = Number(invoice.vatAmount);
+  const total = Number(invoice.total);
+
+  const doc = new PDFDocument({ size: 'A4', margin: 50 });
+
+  // Header — issuer + invoice number
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(20)
+    .text(invoice.business.name, { continued: false });
+  doc.font('Helvetica').fontSize(10).fillColor('#666').text(invoice.business.sector);
+  doc.fillColor('black');
+  doc.moveDown(0.5);
+  doc.font('Helvetica-Bold').fontSize(16).text('INVOICE', { align: 'right' });
+  doc.font('Helvetica').fontSize(11).text(invoice.invoiceNumber, { align: 'right' });
+  doc.moveDown();
+  drawDivider(doc);
+
+  // Bill-to + dates
+  doc.font('Helvetica-Bold').fontSize(11).text('Billed to');
+  doc.moveDown(0.2);
+  doc.font('Helvetica').fontSize(11).text(invoice.customerName);
+  if (invoice.customerPhone) doc.text(invoice.customerPhone);
+  doc.moveDown();
+
+  drawKeyValueTable(doc, [
+    ['Issued', new Date(invoice.issuedAt).toLocaleDateString('en-GB')],
+    ['Due', invoice.dueAt ? new Date(invoice.dueAt).toLocaleDateString('en-GB') : '—'],
+    ['Status', invoice.status],
+    ...(invoice.paidAt
+      ? ([['Paid', new Date(invoice.paidAt).toLocaleDateString('en-GB')]] as Array<[string, string]>)
+      : []),
+  ]);
+
+  drawDivider(doc);
+
+  // Line items table — manual draw because PDFKit doesn't ship one
+  const left = doc.page.margins.left;
+  const right = doc.page.width - doc.page.margins.right;
+  const qtyX = right - 240;
+  const priceX = right - 160;
+  const totalX = right - 80;
+  const headerY = doc.y;
+
+  doc.font('Helvetica-Bold').fontSize(10);
+  doc.text('Description', left, headerY, { width: qtyX - left - 8 });
+  doc.text('Qty', qtyX, headerY, { width: priceX - qtyX - 4, align: 'right' });
+  doc.text('Unit price', priceX, headerY, { width: totalX - priceX - 4, align: 'right' });
+  doc.text('Total', totalX, headerY, { width: right - totalX, align: 'right' });
+  doc.moveDown(0.6);
+  doc
+    .strokeColor('#cccccc')
+    .lineWidth(0.5)
+    .moveTo(left, doc.y)
+    .lineTo(right, doc.y)
+    .stroke();
+  doc.moveDown(0.3);
+
+  doc.font('Helvetica').fontSize(10);
+  for (const it of items) {
+    const rowY = doc.y;
+    doc.text(it.description, left, rowY, { width: qtyX - left - 8 });
+    const after = doc.y;
+    doc.text(String(it.qty), qtyX, rowY, { width: priceX - qtyX - 4, align: 'right' });
+    doc.text(fmtRwf(it.unitPrice), priceX, rowY, { width: totalX - priceX - 4, align: 'right' });
+    doc.text(fmtRwf(it.total), totalX, rowY, { width: right - totalX, align: 'right' });
+    // Move y forward enough that wrapped descriptions don't overlap.
+    if (doc.y < after) doc.y = after;
+    doc.moveDown(0.3);
+  }
+
+  drawDivider(doc);
+
+  // Totals — right-aligned mini block
+  drawKeyValueTable(
+    doc,
+    [
+      ['Subtotal', fmtRwf(subtotal)],
+      ...(vatAmount > 0 ? ([['VAT (18%)', fmtRwf(vatAmount)]] as Array<[string, string]>) : []),
+      ['Total', fmtRwf(total)],
+    ],
+    {
+      keyWidth: 360,
+      bold: vatAmount > 0 ? [false, false, true] : [false, true],
+    },
+  );
+
+  if (!invoice.business.vatRegistered) {
+    doc.moveDown(0.5);
+    doc
+      .font('Helvetica-Oblique')
+      .fontSize(9)
+      .fillColor('#666')
+      .text('VAT not applied — issuing business is not VAT-registered.');
+    doc.fillColor('black');
+  }
+
+  doc.moveDown(2);
+  doc
+    .font('Helvetica-Oblique')
+    .fontSize(8)
+    .fillColor('#666')
+    .text(
+      `Generated by SME Finance Assistant on ${new Date().toLocaleDateString('en-GB')}.`,
+      { align: 'center' },
+    );
+  doc.fillColor('black');
+
+  const pdf = await pdfToBuffer(doc);
+  const body = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer;
+
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${invoice.invoiceNumber}.pdf"`,
+      'Cache-Control': 'no-store',
+    },
+  });
+}

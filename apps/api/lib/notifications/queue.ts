@@ -11,7 +11,8 @@ export type NotifJobName =
   | 'monthly-pl-digest'
   | 'tax-deadline-warning'
   | 'weekly-revenue-digest'
-  | 'low-margin-alert';
+  | 'low-margin-alert'
+  | 'invoice-overdue-sweep';
 
 export type NotifJobData = Record<string, never>;
 

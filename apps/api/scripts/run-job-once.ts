@@ -27,6 +27,8 @@ const JOBS = {
     import('../lib/notifications/jobs/weekly-revenue').then((m) => m.runWeeklyRevenueDigest()),
   'low-margin': () =>
     import('../lib/notifications/jobs/low-margin').then((m) => m.runLowMarginAlert()),
+  'invoice-overdue': () =>
+    import('../lib/notifications/jobs/invoice-overdue').then((m) => m.runInvoiceOverdueSweep()),
 };
 
 async function main() {

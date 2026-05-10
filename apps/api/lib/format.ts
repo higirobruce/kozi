@@ -19,3 +19,10 @@ export function humanCategory(category: string): string {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
 }
+
+export function fmtDate(d: string | Date | null | undefined, fallback = '—'): string {
+  if (!d) return fallback;
+  const date = typeof d === 'string' ? new Date(d) : d;
+  if (Number.isNaN(date.getTime())) return fallback;
+  return date.toLocaleDateString('en-GB');
+}
