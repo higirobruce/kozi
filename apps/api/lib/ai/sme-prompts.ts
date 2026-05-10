@@ -213,7 +213,12 @@ ${ask}
 
 # Output requirements
 - Write in formal English, regardless of the user's UI language.
-- Three sections, each with a clear heading: "Business Description", "Financial Performance", "Loan Purpose & Repayment Capacity".
+- **Plain prose only — NO markdown.** Do not use #, ##, **bold**, *italic*, |tables|, or "- " bullet syntax. The PDF renderer prints text verbatim, so any markdown shows up as literal characters.
+- Three sections in this order. Each section name appears alone on its own line (no leading hashes, no asterisks), then a blank line, then the section's prose:
+    Business Description
+    Financial Performance
+    Loan Purpose & Repayment Capacity
+- Do NOT reproduce a financial summary table — the loan package PDF already prints a key/value financials block above your narrative. Reference figures inline in prose instead (e.g. "average monthly revenue of 329,700 RWF").
 - Be specific with numbers; never invent a figure that is not above.
 - If RDB/TIN registration is missing, acknowledge it briefly and present a credible plan to address it (e.g. "registration in progress").
 - Close with ONE sentence that summarises why the lender should consider this application.

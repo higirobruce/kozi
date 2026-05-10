@@ -11,6 +11,7 @@ import { fromZodError } from '@/lib/api/respond';
 import {
   drawDivider,
   drawKeyValueTable,
+  drawNarrative,
   fmtPct,
   fmtRwf,
   pdfToBuffer,
@@ -207,7 +208,13 @@ export async function GET(req: Request) {
 
   doc.font('Helvetica-Bold').fontSize(13).text('Narrative');
   doc.moveDown(0.3);
-  doc.font('Helvetica').fontSize(11).text(narrativeText, { align: 'left', lineGap: 2 });
+  drawNarrative(doc, narrativeText, {
+    headingHints: [
+      'Business Description',
+      'Financial Performance',
+      'Loan Purpose & Repayment Capacity',
+    ],
+  });
 
   doc.moveDown(2);
   doc

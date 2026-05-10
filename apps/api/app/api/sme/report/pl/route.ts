@@ -11,6 +11,7 @@ import {
   drawCategoryRow,
   drawDivider,
   drawKeyValueTable,
+  drawNarrative,
   fmtPct,
   fmtRwf,
   pdfToBuffer,
@@ -152,10 +153,10 @@ export async function GET(req: Request) {
 
   drawDivider(doc);
 
-  // AI narrative
+  // AI narrative — markdown stripped, headings rendered bold.
   doc.font('Helvetica-Bold').fontSize(13).text('Analysis');
   doc.moveDown(0.3);
-  doc.font('Helvetica').fontSize(11).text(narrativeText, { align: 'left', lineGap: 2 });
+  drawNarrative(doc, narrativeText);
 
   // Footer
   doc.moveDown(2);

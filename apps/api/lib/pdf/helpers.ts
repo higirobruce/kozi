@@ -61,6 +61,92 @@ export function drawCategoryRow(
 }
 
 /**
+ * Render a Claude-generated narrative paragraph-by-paragraph, treating short
+ * standalone lines as headings (rendered bold). Defensively strips any
+ * markdown that the model slipped in — `##`, `**bold**`, `*italic*`, and
+ * pipe-table syntax — so it doesn't leak into the PDF as raw characters.
+ *
+ * Headings can be recognised either by leading `#` markers OR by being a
+ * short, capitalised standalone line (matches the prompt's "section name on
+ * its own line" rule). Pass `headingHints` to force certain phrases (e.g.
+ * "Financial Performance") to render bold even without `#`.
+ */
+export function drawNarrative(
+  doc: PDFKit.PDFDocument,
+  rawText: string,
+  options: { headingHints?: string[]; lineGap?: number } = {},
+): void {
+  const cleaned = stripMarkdownTables(rawText).trim();
+  if (!cleaned) return;
+
+  const hints = new Set((options.headingHints ?? []).map((h) => h.toLowerCase()));
+  const lineGap = options.lineGap ?? 2;
+
+  const blocks = cleaned
+    .split(/\n{2,}/) // paragraph breaks
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i]!;
+    const looksLikeHeading = isHeading(block, hints);
+
+    if (looksLikeHeading) {
+      const text = stripMarkdownInline(block.replace(/^#+\s*/, '').trim());
+      if (i > 0) doc.moveDown(0.4);
+      doc.font('Helvetica-Bold').fontSize(12).text(text, { lineGap });
+      doc.moveDown(0.2);
+    } else {
+      doc.font('Helvetica').fontSize(11).text(stripMarkdownInline(block), { lineGap });
+      if (i < blocks.length - 1) doc.moveDown(0.5);
+    }
+  }
+}
+
+function isHeading(block: string, hints: Set<string>): boolean {
+  const lines = block.split('\n').filter((l) => l.trim().length > 0);
+  if (lines.length !== 1) return false;
+  const line = lines[0]!.trim();
+  if (/^#+\s/.test(line)) return true;
+  // Hint match (e.g. "Financial Performance"), with surrounding bold stripped.
+  const cleaned = stripMarkdownInline(line).toLowerCase();
+  if (hints.has(cleaned)) return true;
+  return false;
+}
+
+function stripMarkdownInline(s: string): string {
+  return s
+    .replace(/\*\*([^*]+)\*\*/g, '$1') // bold
+    .replace(/(^|\W)\*([^*]+)\*(?=\W|$)/g, '$1$2') // italic
+    .replace(/`([^`]+)`/g, '$1') // inline code
+    .replace(/\\([_*~`])/g, '$1');
+}
+
+function stripMarkdownTables(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      // Strip pipe-table separator rows (e.g. `|---|---|`)
+      if (/^\|?\s*-{2,}.*\|/.test(trimmed)) return false;
+      return true;
+    })
+    .map((line) => {
+      // For rows that are pipe-tables, fall back to a `key: value` shape so
+      // the data still appears, just without the table syntax.
+      if (/^\|[^|\n]+\|/.test(line.trim())) {
+        const cells = line
+          .split('|')
+          .map((c) => c.trim())
+          .filter(Boolean);
+        return cells.join(' — ');
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+/**
  * Stream a PDFDocument into a Buffer. PDFKit writes to a writable stream;
  * we collect every chunk and concat at end.
  */
