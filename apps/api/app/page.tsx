@@ -4,10 +4,10 @@ export default function HomePage() {
       <span className="text-5xl">🏪</span>
       <h1 className="text-3xl font-semibold tracking-tight">SME Finance Assistant</h1>
       <p className="max-w-xl text-muted-foreground">
-        Ubucuruzi bwawe bugenzurwa neza — Your business, managed clearly.
+        Run your business with clarity — income, expenses, taxes, and loan readiness in one place.
       </p>
       <p className="text-sm text-muted-foreground">
-        Phase 1 scaffold running. Auth and chat coming next.
+        Phase 2 in progress. Auth + transaction APIs are live; the chat UI lands in Phase 5.
       </p>
     </main>
   );

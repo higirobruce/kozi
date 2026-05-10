@@ -17,7 +17,7 @@ datasource db {
 model User {
   id        String   @id @default(cuid())
   phone     String   @unique // E.164 format, e.g. +250788XXXXXX
-  language  Language @default(rw)
+  language  Language @default(en)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -13,7 +13,7 @@ async function main() {
   const user = await prisma.user.create({
     data: {
       phone: TEST_PHONE,
-      language: 'rw',
+      language: 'en',
       business: {
         create: {
           name: 'Boutique Inka',
