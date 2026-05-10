@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BrandMark } from '@/components/shell/BrandMark';
-import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
 
 type Step = 'phone' | 'code';
 
@@ -68,7 +67,6 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/40 bg-surface-soft/50 p-8 ring-soft backdrop-blur">
       <div className="flex flex-col items-center gap-3 text-center">
-        <PersonaAvatar initial="D" size="md" />
         <BrandMark />
         <div className="space-y-1">
           <h1 className="font-display text-2xl">Sign in</h1>

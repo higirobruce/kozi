@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bell, MessageSquare, Plus, Trash2, Wallet, Zap } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bell, LogOut, MessageSquare, Plus, Trash2, Wallet, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from './BrandMark';
@@ -29,7 +30,9 @@ export function Sidebar({
   isStreaming: boolean;
   subscription: SubscriptionSummary;
 }) {
+  const router = useRouter();
   const [unreadNotifs, setUnreadNotifs] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     fetch('/api/sme/notifications', { credentials: 'same-origin' })
@@ -37,6 +40,18 @@ export function Sidebar({
       .then((d: { items?: unknown[] }) => setUnreadNotifs(d.items?.length ?? 0))
       .catch(() => setUnreadNotifs(0));
   }, []);
+
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {
+      // ignore — even if the request fails, the client should land on /login
+    } finally {
+      router.push('/login');
+      router.refresh();
+    }
+  }
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col px-5 py-6 md:flex">
@@ -84,10 +99,24 @@ export function Sidebar({
 
         <SubscriptionBadge subscription={subscription} />
 
-        <p className="truncate text-[10px] text-muted-foreground" title={businessName}>
-          {businessName}
-        </p>
-        <p className="truncate text-[10px] text-muted-foreground">{phone}</p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-muted-foreground" title={businessName}>
+              {businessName}
+            </p>
+            <p className="truncate text-[10px] text-muted-foreground">{phone}</p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            disabled={loggingOut}
+            aria-label="Sign out"
+            title="Sign out"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-surface-soft/60 hover:text-foreground disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </aside>
   );

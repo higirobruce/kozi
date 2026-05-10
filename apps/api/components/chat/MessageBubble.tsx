@@ -3,7 +3,6 @@
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CardDispatcher } from '@/components/cards/CardDispatcher';
-import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
 import type { ChatMessage } from '@/lib/chat/types';
 
 const inlineMarkdown = (input: string): React.ReactNode[] => {
@@ -49,16 +48,10 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
   const isAgent = message.role === 'agent';
 
   return (
-    <div className={cn('flex w-full gap-3', isAgent ? 'justify-start' : 'justify-end')}>
-      {isAgent && (
-        <div className="mt-1 hidden shrink-0 sm:block">
-          <PersonaAvatar size="sm" />
-        </div>
-      )}
-
+    <div className={cn('flex w-full', isAgent ? 'justify-start' : 'justify-end')}>
       <div
         className={cn(
-          'flex max-w-[88%] flex-col gap-3 md:max-w-[72%]',
+          'flex max-w-[92%] flex-col gap-3 md:max-w-[78%]',
           isAgent ? 'items-start' : 'items-end',
         )}
       >

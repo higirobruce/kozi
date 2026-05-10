@@ -5,8 +5,6 @@ import { ChatShell } from '@/components/chat/ChatShell';
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
 import { getEffectiveSubscription } from '@/lib/sme/subscription';
 
-const PERSONA = { name: 'Diane', role: 'Finance Assistant', initial: 'D' };
-
 export default async function SMEPage() {
   const session = await getSession();
   if (!session?.sub) {
@@ -30,7 +28,6 @@ export default async function SMEPage() {
       language={user.language}
       businessName={user.business.name}
       phone={user.phone}
-      persona={PERSONA}
       subscription={{
         tier: sub.tier,
         status: sub.status,

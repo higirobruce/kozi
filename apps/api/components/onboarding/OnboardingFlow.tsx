@@ -2,10 +2,18 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  Factory,
+  MoreHorizontal,
+  ShoppingBag,
+  Sprout,
+  UtensilsCrossed,
+  Wrench,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
+import { BrandMark } from '@/components/shell/BrandMark';
 
 type Sector = 'TRADE' | 'SERVICE' | 'AGRICULTURE' | 'MANUFACTURING' | 'HOSPITALITY' | 'OTHER';
 
@@ -19,13 +27,13 @@ type State = {
 
 type Step = 'name' | 'sector' | 'rdb' | 'tin' | 'vat' | 'submitting';
 
-const SECTORS: Array<{ value: Sector; label: string; emoji: string }> = [
-  { value: 'TRADE', label: 'Retail / Trade', emoji: '🛒' },
-  { value: 'SERVICE', label: 'Services', emoji: '🔧' },
-  { value: 'AGRICULTURE', label: 'Agriculture', emoji: '🌾' },
-  { value: 'MANUFACTURING', label: 'Manufacturing', emoji: '🏭' },
-  { value: 'HOSPITALITY', label: 'Hospitality', emoji: '🍽' },
-  { value: 'OTHER', label: 'Other', emoji: '🔄' },
+const SECTORS: Array<{ value: Sector; label: string; icon: React.ElementType }> = [
+  { value: 'TRADE', label: 'Retail / Trade', icon: ShoppingBag },
+  { value: 'SERVICE', label: 'Services', icon: Wrench },
+  { value: 'AGRICULTURE', label: 'Agriculture', icon: Sprout },
+  { value: 'MANUFACTURING', label: 'Manufacturing', icon: Factory },
+  { value: 'HOSPITALITY', label: 'Hospitality', icon: UtensilsCrossed },
+  { value: 'OTHER', label: 'Other', icon: MoreHorizontal },
 ];
 
 export function OnboardingFlow() {
@@ -68,7 +76,7 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col gap-5 px-4 py-12">
       <header className="flex flex-col items-center gap-3 text-center">
-        <PersonaAvatar initial="D" size="md" />
+        <BrandMark />
         <div>
           <h1 className="font-display text-3xl">Welcome</h1>
           <p className="text-sm text-foreground/65">
@@ -100,19 +108,19 @@ export function OnboardingFlow() {
       {step === 'sector' && (
         <Bubble prompt="What kind of business is it?">
           <div className="grid grid-cols-2 gap-2">
-            {SECTORS.map((s) => (
+            {SECTORS.map(({ value, label, icon: Icon }) => (
               <Button
-                key={s.value}
-                variant={state.sector === s.value ? 'default' : 'secondary'}
+                key={value}
+                variant={state.sector === value ? 'default' : 'secondary'}
                 onClick={() => {
-                  setState((prev) => ({ ...prev, sector: s.value }));
+                  setState((prev) => ({ ...prev, sector: value }));
                   setStep('rdb');
                 }}
                 type="button"
                 className="justify-start"
               >
-                <span className="mr-1">{s.emoji}</span>
-                {s.label}
+                <Icon className="mr-2 h-4 w-4" />
+                {label}
               </Button>
             ))}
           </div>
