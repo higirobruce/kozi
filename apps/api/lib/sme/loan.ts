@@ -221,7 +221,12 @@ export async function getLoanScoreForBusiness(businessId: string): Promise<LoanS
       businessId,
       year,
       month,
-      transactions: txns.map((t) => ({ ...t, amount: Number(t.amount.toString()) })),
+      transactions: txns.map((t) => ({
+        amount: Number(t.amount.toString()),
+        direction: t.direction,
+        category: t.category,
+        occurredAt: t.occurredAt,
+      })),
     });
 
     monthlyRevenues.push(pl.totalRevenue);

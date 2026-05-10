@@ -1,4 +1,4 @@
-import { type BusinessTransaction, type SMECategory, prisma } from '@sme/db';
+import { type SMECategory, prisma } from '@sme/db';
 
 export type CategoryBreakdown = {
   category: SMECategory;
@@ -27,10 +27,23 @@ export type PLReport = {
   };
 };
 
-type Aggregable = Pick<BusinessTransaction, 'amount' | 'direction' | 'category' | 'occurredAt'>;
+/**
+ * The pure compute path works in plain numbers — Prisma's Decimal is only
+ * relevant on the DB-fetch path, where the route converts before calling.
+ */
+export type Aggregable = {
+  amount: number;
+  direction: 'INBOUND' | 'OUTBOUND';
+  category: SMECategory;
+  occurredAt: Date;
+};
 
-function toNumber(v: BusinessTransaction['amount']): number {
-  return typeof v === 'number' ? v : Number(v.toString());
+function toNumber(v: unknown): number {
+  if (typeof v === 'number') return v;
+  if (v && typeof (v as { toString: () => string }).toString === 'function') {
+    return Number((v as { toString: () => string }).toString());
+  }
+  return 0;
 }
 
 function startOfMonth(year: number, month: number): Date {
@@ -196,12 +209,16 @@ export async function computePL(
     year,
     month,
     transactions: transactions.map((t) => ({
-      ...t,
       amount: toNumber(t.amount),
-    })) as Aggregable[],
+      direction: t.direction,
+      category: t.category,
+      occurredAt: t.occurredAt,
+    })),
     prevTransactions: prevTransactions.map((t) => ({
-      ...t,
       amount: toNumber(t.amount),
-    })) as Aggregable[],
+      direction: t.direction,
+      category: t.category,
+      occurredAt: t.occurredAt,
+    })),
   });
 }
