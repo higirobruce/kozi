@@ -51,7 +51,13 @@ export function ChatShell({
         <NotificationsPanel />
         <ChatWindow messages={messages} isStreaming={isStreaming} />
         <InputBar onSend={send} disabled={isStreaming} />
-        <FloatingDock />
+        <FloatingDock
+          onSendQuickAction={send}
+          isStreaming={isStreaming}
+          language={language}
+          businessName={businessName}
+          phone={phone}
+        />
       </main>
 
       <HelpFab />
