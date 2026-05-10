@@ -155,7 +155,8 @@ export function useChat(opts: { language?: 'en' | 'rw' | 'fr' } = {}): UseChatRe
           body: JSON.stringify({
             message: text.trim(),
             language: opts.language,
-            threadId: activeThreadId,
+            // Omit threadId when there's no active thread — server creates one.
+            ...(activeThreadId ? { threadId: activeThreadId } : {}),
           }),
           credentials: 'same-origin',
         });

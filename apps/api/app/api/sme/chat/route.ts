@@ -27,7 +27,9 @@ import { appendMessages, createThread, getThread } from '@/lib/chat/threads';
 const Body = z.object({
   message: z.string().min(1).max(2000),
   language: z.enum(['en', 'rw', 'fr']).optional(),
-  threadId: z.string().min(1).optional(),
+  // .nullish() — the client sends `null` for a fresh thread; .optional()
+  // alone would reject that.
+  threadId: z.string().min(1).nullish(),
 });
 
 export async function POST(req: Request) {
