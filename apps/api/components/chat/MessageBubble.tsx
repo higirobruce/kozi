@@ -86,10 +86,10 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           </div>
         )}
 
-        {message.usage && isAgent && (
+        {isAgent && message.usage?.inputTokens != null && (
           <div className="text-[10px] tabular-nums text-muted-foreground/80">
             {message.usage.inputTokens.toLocaleString()} in ·{' '}
-            {message.usage.outputTokens.toLocaleString()} out
+            {(message.usage.outputTokens ?? 0).toLocaleString()} out
             {message.usage.cacheRead
               ? ` · ${message.usage.cacheRead.toLocaleString()} cached`
               : ''}

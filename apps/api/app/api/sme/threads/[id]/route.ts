@@ -15,10 +15,23 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       role: m.role,
       text: m.text,
       cards: Array.isArray(m.cards) ? m.cards : null,
-      usage: m.usage && typeof m.usage === 'object' && !Array.isArray(m.usage) ? m.usage : null,
+      // Only return a usage object if it actually has the fields we render —
+      // the bubble's tabular display crashes if inputTokens is missing.
+      usage: usageOrNull(m.usage),
       createdAt: m.createdAt,
     })),
   });
+}
+
+function usageOrNull(raw: unknown) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const u = raw as Record<string, unknown>;
+  if (typeof u.inputTokens !== 'number' || typeof u.outputTokens !== 'number') return null;
+  return {
+    inputTokens: u.inputTokens,
+    outputTokens: u.outputTokens,
+    cacheRead: typeof u.cacheRead === 'number' ? u.cacheRead : undefined,
+  };
 }
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
