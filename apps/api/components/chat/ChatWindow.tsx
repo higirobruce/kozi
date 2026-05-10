@@ -18,15 +18,13 @@ export function ChatWindow({
   }, [messages, isStreaming]);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6 md:px-8">
+    <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-8 md:px-10">
       {messages.length === 0 ? (
         <div className="m-auto max-w-md text-center text-sm text-muted-foreground">
-          <p className="mb-2 text-base font-medium text-foreground">
-            Welcome — what would you like to do?
-          </p>
-          <p>
-            Try: <em>“I received 50,000 from a customer today”</em>, <em>“Show me last
-            month’s P&amp;L”</em>, or <em>“Am I ready for a bank loan?”</em>
+          <p className="mb-2 font-display text-xl text-foreground">Tell me about your day.</p>
+          <p className="text-balance">
+            Try <em>“I received 50,000 from a customer today”</em>, <em>“Show me last month’s
+            P&amp;L”</em>, or <em>“Am I ready for a bank loan?”</em>
           </p>
         </div>
       ) : (

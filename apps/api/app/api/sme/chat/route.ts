@@ -22,10 +22,12 @@ import {
 } from '@/lib/ai/session-store';
 import { type ChatEvent, encodeEvent, sseHeaders } from '@/lib/ai/sse';
 import { RATE_LIMITS, consumeRateLimit } from '@/lib/api/rate-limit';
+import { appendMessages, createThread, getThread } from '@/lib/chat/threads';
 
 const Body = z.object({
   message: z.string().min(1).max(2000),
   language: z.enum(['en', 'rw', 'fr']).optional(),
+  threadId: z.string().min(1).optional(),
 });
 
 export async function POST(req: Request) {
@@ -47,9 +49,42 @@ export async function POST(req: Request) {
     return Response.json({ error: 'INVALID_BODY' }, { status: 400 });
   }
 
+  // Resolve / create the thread up-front so we can announce it to the client
+  // before the first event flushes.
+  let threadId = body.threadId;
+  if (threadId) {
+    const owned = await getThread({ id: threadId, businessId: caller.ctx.businessId });
+    if (!owned) {
+      return Response.json({ error: 'THREAD_NOT_FOUND' }, { status: 404 });
+    }
+  } else {
+    const created = await createThread({ businessId: caller.ctx.businessId });
+    threadId = created.id;
+  }
+  const finalThreadId = threadId;
+
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: ChatEvent) => controller.enqueue(encodeEvent(event));
+      const collected = { agentText: '' as string, cards: [] as Array<{ kind: string; data: unknown }>, usage: undefined as { inputTokens: number; outputTokens: number; cacheRead?: number } | undefined };
+      const send = (event: ChatEvent) => {
+        if (event.type === 'text') {
+          collected.agentText = collected.agentText
+            ? `${collected.agentText}\n\n${event.text}`
+            : event.text;
+        } else if (event.type === 'card') {
+          collected.cards.push({ kind: event.card, data: event.data });
+        } else if (event.type === 'usage') {
+          collected.usage = {
+            inputTokens: event.inputTokens,
+            outputTokens: event.outputTokens,
+            cacheRead: event.cacheRead,
+          };
+        }
+        controller.enqueue(encodeEvent(event));
+      };
+
+      // Announce the thread id immediately so the client can persist it.
+      controller.enqueue(encodeEvent({ type: 'thread', threadId: finalThreadId }));
 
       try {
         await runChatTurn({
@@ -63,6 +98,20 @@ export async function POST(req: Request) {
         const detail = err instanceof Error ? err.message : String(err);
         send({ type: 'error', error: 'CHAT_FAILED', detail });
       } finally {
+        // Best-effort persistence — surfacing a partial transcript is better
+        // than dropping the turn entirely on a single DB hiccup.
+        try {
+          await appendMessages({
+            threadId: finalThreadId,
+            businessId: caller.ctx.businessId,
+            userText: body.message,
+            agentText: collected.agentText,
+            agentCards: collected.cards,
+            usage: collected.usage,
+          });
+        } catch (persistErr) {
+          console.error('[chat] persist failed:', persistErr);
+        }
         send({ type: 'done' });
         controller.close();
       }

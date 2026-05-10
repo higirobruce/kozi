@@ -42,11 +42,27 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        surface: {
+          base: 'hsl(var(--surface-base))',
+          deep: 'hsl(var(--surface-deep))',
+          soft: 'hsl(var(--surface-soft))',
+        },
+        bubble: {
+          user: 'hsl(var(--bubble-user))',
+          'user-foreground': 'hsl(var(--bubble-user-fg))',
+          agent: 'hsl(var(--bubble-agent))',
+          'agent-foreground': 'hsl(var(--bubble-agent-fg))',
+        },
+        halo: 'hsl(var(--halo))',
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+      },
+      fontFamily: {
+        sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['ui-serif', 'Georgia', 'Cambria', 'serif'],
       },
     },
   },

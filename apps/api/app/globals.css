@@ -4,44 +4,45 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 142 71% 45%;
-    --radius: 0.5rem;
-  }
+    /* Aubergine + cream palette inspired by the DO.er reference. */
+    --background: 282 18% 18%;             /* deep aubergine                */
+    --foreground: 36 32% 92%;              /* warm cream text               */
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 142 71% 45%;
+    --card: 285 20% 22%;
+    --card-foreground: 36 32% 92%;
+
+    --popover: 285 20% 22%;
+    --popover-foreground: 36 32% 92%;
+
+    --primary: 36 38% 88%;                 /* cream pill — primary actions  */
+    --primary-foreground: 282 24% 14%;     /* deep aubergine on primary     */
+
+    --secondary: 285 16% 28%;
+    --secondary-foreground: 36 32% 92%;
+
+    --muted: 285 14% 26%;
+    --muted-foreground: 30 14% 70%;
+
+    --accent: 30 70% 70%;                  /* warm amber accent             */
+    --accent-foreground: 282 24% 14%;
+
+    --destructive: 6 70% 60%;
+    --destructive-foreground: 36 32% 96%;
+
+    --border: 285 14% 32%;
+    --input: 285 14% 30%;
+    --ring: 30 70% 70%;
+    --radius: 1rem;
+
+    /* Surface tokens unique to the new shell. */
+    --surface-base: 282 18% 18%;
+    --surface-deep: 285 22% 14%;
+    --surface-soft: 285 16% 24%;
+    --bubble-user: 36 38% 90%;
+    --bubble-user-fg: 282 24% 14%;
+    --bubble-agent: 282 24% 14%;
+    --bubble-agent-fg: 36 32% 92%;
+    --halo: 30 80% 78%;
   }
 }
 
@@ -49,8 +50,66 @@
   * {
     @apply border-border;
   }
+  html,
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: 'rlig' 1, 'calt' 1;
+    min-height: 100%;
+  }
+  body {
+    font-feature-settings: 'rlig' 1, 'calt' 1, 'ss01' 1;
+    background-color: hsl(var(--surface-deep));
+    background-image:
+      radial-gradient(
+        1100px 700px at 78% 12%,
+        hsla(var(--halo) / 0.18),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 600px at 12% 90%,
+        hsla(285 30% 30% / 0.4),
+        transparent 65%
+      ),
+      linear-gradient(
+        140deg,
+        hsl(285 22% 22%) 0%,
+        hsl(282 24% 16%) 60%,
+        hsl(285 28% 12%) 100%
+      );
+    background-attachment: fixed;
   }
 }
+
+@layer utilities {
+  .glass-pane {
+    background: hsla(var(--surface-soft) / 0.55);
+    backdrop-filter: blur(18px) saturate(115%);
+    -webkit-backdrop-filter: blur(18px) saturate(115%);
+  }
+  .glass-pane-deep {
+    background: hsla(var(--surface-deep) / 0.6);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+  }
+  .ring-soft {
+    box-shadow: 0 1px 0 hsla(36 32% 96% / 0.04) inset, 0 0 0 1px hsla(36 32% 96% / 0.06);
+  }
+  .glow-halo {
+    box-shadow:
+      0 0 40px 4px hsla(var(--halo) / 0.45),
+      0 0 100px 20px hsla(var(--halo) / 0.18);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Scrollbar styling — discreet, on-brand. */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: hsla(36 32% 92% / 0.10);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsla(36 32% 92% / 0.18);
+}
+*::-webkit-scrollbar-track { background: transparent; }

@@ -52,26 +52,26 @@ export function NotificationsPanel() {
   if (!loaded || items.length === 0) return null;
 
   return (
-    <div className="border-b bg-amber-50/40 px-4 py-3 md:px-8">
-      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+    <div className="border-b border-border/40 px-4 py-3 md:px-10">
+      <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-widest text-muted-foreground">
         <Bell className="h-3.5 w-3.5" />
         {items.length} new {items.length === 1 ? 'alert' : 'alerts'}
       </div>
       <div className="space-y-2">
         {items.slice(0, 4).map((n) => (
-          <Card key={n.id} className="border-amber-200/60">
+          <Card key={n.id} className="border-border/40 bg-surface-soft/60 ring-soft">
             <CardContent className="flex items-start gap-3 py-3 text-sm">
               <Badge variant={KIND_TONE[n.kind]} className="shrink-0">
                 {KIND_LABEL[n.kind]}
               </Badge>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{n.title}</p>
-                <p className="text-xs text-muted-foreground">{n.body}</p>
+                <p className="text-xs text-foreground/65">{n.body}</p>
               </div>
               <button
                 onClick={() => dismiss(n.id)}
                 aria-label="Dismiss"
-                className="text-muted-foreground hover:text-foreground"
+                className="text-foreground/55 hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>

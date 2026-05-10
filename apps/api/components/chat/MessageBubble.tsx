@@ -3,11 +3,10 @@
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CardDispatcher } from '@/components/cards/CardDispatcher';
+import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
 import type { ChatMessage } from '@/lib/chat/types';
 
 const inlineMarkdown = (input: string): React.ReactNode[] => {
-  // Minimal inline parser: handles **bold** and *italic* + line breaks.
-  // We deliberately keep this tiny — no third-party markdown dep.
   const segments: React.ReactNode[] = [];
   const regex = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let lastIdx = 0;
@@ -36,7 +35,7 @@ function renderText(text: string): React.ReactNode {
         key={i}
         className={cn(
           'whitespace-pre-wrap leading-relaxed',
-          isHeading && 'mt-2 font-semibold',
+          isHeading && 'mt-2 font-display text-base font-medium',
           line === '' && 'h-2',
         )}
       >
@@ -50,10 +49,16 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
   const isAgent = message.role === 'agent';
 
   return (
-    <div className={cn('flex w-full', isAgent ? 'justify-start' : 'justify-end')}>
+    <div className={cn('flex w-full gap-3', isAgent ? 'justify-start' : 'justify-end')}>
+      {isAgent && (
+        <div className="mt-1 hidden shrink-0 sm:block">
+          <PersonaAvatar size="sm" />
+        </div>
+      )}
+
       <div
         className={cn(
-          'flex max-w-[92%] flex-col gap-3 md:max-w-[85%]',
+          'flex max-w-[88%] flex-col gap-3 md:max-w-[72%]',
           isAgent ? 'items-start' : 'items-end',
         )}
       >
@@ -68,32 +73,32 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
         {(message.text || message.status === 'streaming') && (
           <div
             className={cn(
-              'rounded-2xl px-4 py-3 text-sm shadow-sm',
+              'rounded-3xl px-5 py-3 text-sm leading-relaxed shadow-sm ring-soft',
               isAgent
-                ? 'bg-muted text-foreground'
-                : 'bg-primary text-primary-foreground',
+                ? 'bg-bubble-agent text-bubble-agent-foreground'
+                : 'bg-bubble-user text-bubble-user-foreground',
             )}
           >
             {message.text ? (
               <div className="space-y-1">{renderText(message.text)}</div>
             ) : message.status === 'streaming' ? (
-              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-32 bg-foreground/10" />
             ) : null}
           </div>
         )}
 
         {message.status === 'error' && message.errorMessage && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/15 px-3 py-2 text-xs text-destructive-foreground">
             {message.errorMessage}
           </div>
         )}
 
         {message.usage && isAgent && (
-          <div className="text-[10px] text-muted-foreground">
-            {message.usage.inputTokens.toLocaleString()} in •{' '}
+          <div className="text-[10px] tabular-nums text-muted-foreground/80">
+            {message.usage.inputTokens.toLocaleString()} in ·{' '}
             {message.usage.outputTokens.toLocaleString()} out
             {message.usage.cacheRead
-              ? ` • ${message.usage.cacheRead.toLocaleString()} cached`
+              ? ` · ${message.usage.cacheRead.toLocaleString()} cached`
               : ''}
           </div>
         )}

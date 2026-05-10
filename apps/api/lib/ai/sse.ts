@@ -7,6 +7,7 @@ export type ChatEvent =
   | { type: 'card'; card: string; data: unknown }
   | { type: 'state'; pending: string | null }
   | { type: 'usage'; inputTokens: number; outputTokens: number; cacheRead?: number }
+  | { type: 'thread'; threadId: string }
   | { type: 'error'; error: string; detail?: unknown }
   | { type: 'done' };
 

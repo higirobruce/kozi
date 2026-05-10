@@ -26,5 +26,22 @@ export type SSEEvent =
   | { type: 'card'; card: CardKind; data: unknown }
   | { type: 'state'; pending: string | null }
   | { type: 'usage'; inputTokens: number; outputTokens: number; cacheRead?: number }
+  | { type: 'thread'; threadId: string }
   | { type: 'error'; error: string; detail?: unknown }
   | { type: 'done' };
+
+export type ThreadSummary = {
+  id: string;
+  title: string;
+  lastMessageAt: string;
+  createdAt: string;
+};
+
+export type PersistedMessage = {
+  id: string;
+  role: 'USER' | 'AGENT';
+  text: string;
+  cards: Array<{ kind: CardKind; data: unknown }> | null;
+  usage: { inputTokens: number; outputTokens: number; cacheRead?: number } | null;
+  createdAt: string;
+};

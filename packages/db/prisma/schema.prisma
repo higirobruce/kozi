@@ -68,6 +68,44 @@ model Business {
   invoices      Invoice[]
   subscription  Subscription?
   notifications Notification[]
+  chatThreads   ChatThread[]
+}
+
+// =========================================================
+// Persisted chat threads (sidebar conversation list)
+// =========================================================
+
+model ChatThread {
+  id            String              @id @default(cuid())
+  businessId    String
+  business      Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  title         String              @default("New chat")
+  lastMessageAt DateTime            @default(now())
+  createdAt     DateTime            @default(now())
+
+  messages      ChatThreadMessage[]
+
+  @@index([businessId, lastMessageAt])
+}
+
+model ChatThreadMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  role      ChatRole
+  text      String
+  cards     Json?
+  usage     Json?
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+enum ChatRole {
+  USER
+  AGENT
 }
 
 model BusinessTransaction {

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { BrandMark } from '@/components/shell/BrandMark';
+import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
 
 type Step = 'phone' | 'code';
 
@@ -64,14 +66,18 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm space-y-4">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">Sign in</h1>
-        <p className="text-sm text-muted-foreground">
-          {step === 'phone'
-            ? 'Enter your Rwandan mobile number to receive a verification code.'
-            : `Enter the 6-digit code we sent to ${phone}`}
-        </p>
+    <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/40 bg-surface-soft/50 p-8 ring-soft backdrop-blur">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <PersonaAvatar initial="D" size="md" />
+        <BrandMark />
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl">Sign in</h1>
+          <p className="text-sm text-foreground/65">
+            {step === 'phone'
+              ? 'Enter your Rwandan mobile number to receive a verification code.'
+              : `Enter the 6-digit code we sent to ${phone}`}
+          </p>
+        </div>
       </div>
 
       {step === 'phone' ? (
@@ -116,12 +122,12 @@ export function LoginForm() {
       )}
 
       {error && (
-        <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+        <p className="rounded-2xl border border-destructive/30 bg-destructive/15 px-3 py-2 text-xs text-destructive-foreground">
           {error}
         </p>
       )}
       {hint && step === 'code' && (
-        <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+        <p className="rounded-2xl border border-accent/30 bg-accent/10 px-3 py-2 text-[11px] text-accent-foreground">
           {hint}
         </p>
       )}

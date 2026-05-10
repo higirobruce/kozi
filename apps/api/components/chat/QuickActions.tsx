@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const ACTIONS: Array<{ label: string; prompt: string; emoji: string }> = [
   { label: 'Income', emoji: '➕', prompt: 'Record an income — ' },
@@ -21,17 +21,18 @@ export function QuickActions({
   return (
     <div className="flex flex-wrap gap-2">
       {ACTIONS.map((a) => (
-        <Button
+        <button
           key={a.label}
-          variant="secondary"
-          size="sm"
+          type="button"
           disabled={disabled}
           onClick={() => onPick(a.prompt)}
-          className="rounded-full"
-          type="button"
+          className={cn(
+            'inline-flex items-center gap-1 rounded-full border border-border/40 bg-surface-soft/50 px-3 py-1 text-xs text-foreground/80 transition',
+            'hover:bg-surface-soft hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          )}
         >
-          <span className="mr-1">{a.emoji}</span> {a.label}
-        </Button>
+          <span>{a.emoji}</span> {a.label}
+        </button>
       ))}
     </div>
   );

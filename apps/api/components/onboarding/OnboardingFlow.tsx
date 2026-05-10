@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PersonaAvatar } from '@/components/persona/PersonaAvatar';
 
 type Sector = 'TRADE' | 'SERVICE' | 'AGRICULTURE' | 'MANUFACTURING' | 'HOSPITALITY' | 'OTHER';
 
@@ -65,12 +66,15 @@ export function OnboardingFlow() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col gap-4 px-4 py-10">
-      <header>
-        <h1 className="text-2xl font-semibold">Welcome 👋</h1>
-        <p className="text-sm text-muted-foreground">
-          A few quick details so we can set up your business.
-        </p>
+    <div className="mx-auto flex min-h-screen max-w-lg flex-col gap-5 px-4 py-12">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <PersonaAvatar initial="D" size="md" />
+        <div>
+          <h1 className="font-display text-3xl">Welcome</h1>
+          <p className="text-sm text-foreground/65">
+            A few quick details so we can set up your business.
+          </p>
+        </div>
       </header>
 
       {step === 'name' && (
