@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { BrandMark } from '@/components/shell/BrandMark';
 
 export default function HomePage() {
