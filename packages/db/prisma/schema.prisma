@@ -138,7 +138,7 @@ model Invoice {
   businessId    String
   business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
-  invoiceNumber String        @unique // INV-2026-0001
+  invoiceNumber String        // INV-2026-0001, sequential per business
   customerName  String
   customerPhone String?
   items         Json // Array<{description, qty, unitPrice, total}>
@@ -151,6 +151,7 @@ model Invoice {
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
 
+  @@unique([businessId, invoiceNumber])
   @@index([businessId, issuedAt])
 }
 
