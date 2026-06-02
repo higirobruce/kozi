@@ -47,3 +47,4 @@ packages/db/prisma/migrations/dev.db*
 
 # Local data
 tmp/
+docker-compose.override.yml
