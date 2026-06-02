@@ -29,7 +29,7 @@ export const anthropic = new Proxy({} as Anthropic, {
 });
 
 /** Default model for SME narratives + chat. */
-export const SME_MODEL = 'claude-opus-4-7';
+export const SME_MODEL = 'claude-opus-4-8';
 
 /** Tags every API call so spend is attributable in the Anthropic console. */
 export const SME_METADATA = { user_id: 'sme-assistant' } as const;
@@ -37,7 +37,7 @@ export const SME_METADATA = { user_id: 'sme-assistant' } as const;
 /**
  * Wrap a system-prompt string into the cache-control-friendly array form.
  * Repeated narratives within the 5-minute TTL hit the cache provided the
- * prompt is at least the model's caching minimum (4096 tokens on Opus 4.7).
+ * prompt is at least the model's caching minimum (4096 tokens on Opus 4.8).
  */
 export function cachedSystem(text: string): Anthropic.Messages.TextBlockParam[] {
   return [

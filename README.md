@@ -10,7 +10,7 @@ Web-chat assistant for Rwandan small business owners — track income & expenses
 - **Monorepo:** Turborepo + pnpm workspaces
 - **Database:** PostgreSQL 16 + Prisma ORM
 - **Cache / sessions / queue:** Redis 7
-- **AI:** Anthropic Claude (Opus 4.7 with adaptive thinking)
+- **AI:** Anthropic Claude (Opus 4.8 with adaptive thinking)
 - **Background jobs:** BullMQ (Redis-backed)
 - **UI:** Tailwind CSS + shadcn-style primitives + Recharts
 - **PDFs:** PDFKit
