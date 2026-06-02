@@ -1,7 +1,8 @@
 'use client';
 
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Check, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fmtRwf, humanCategory } from '@/lib/format';
 
@@ -14,9 +15,22 @@ type Confirm = {
   autoCategoryHint: string;
 };
 
-export function ConfirmTxnCard({ data }: { data: Confirm }) {
+// `onAction` is supplied only to the confirm card that owns the live pending
+// action (the last one in the latest message). Once the user answers, a new
+// message is appended and this card is no longer "live", so the buttons drop
+// away on their own — no per-card locking needed here.
+export function ConfirmTxnCard({
+  data,
+  onAction,
+  actionsDisabled,
+}: {
+  data: Confirm;
+  onAction?: (text: string) => void;
+  actionsDisabled?: boolean;
+}) {
   const isIncome = data.direction === 'INBOUND';
   const Icon = isIncome ? ArrowDownLeft : ArrowUpRight;
+
   return (
     <Card className="w-full border-border/40 bg-bubble-agent text-bubble-agent-foreground ring-soft">
       <CardHeader>
@@ -33,9 +47,31 @@ export function ConfirmTxnCard({ data }: { data: Confirm }) {
         <Row label="Payment" value={data.paymentMethod} />
         {data.description && <Row label="Description" value={data.description} />}
         {data.counterparty && <Row label="Counterparty" value={data.counterparty} />}
-        <p className="pt-2 text-xs text-foreground/60">
-          Reply <strong>yes</strong> to save, or <strong>no</strong> to cancel.
-        </p>
+
+        {onAction && (
+          <div className="flex gap-2 pt-3">
+            <Button
+              size="sm"
+              variant={isIncome ? 'default' : 'secondary'}
+              className="flex-1"
+              disabled={actionsDisabled}
+              onClick={() => onAction('yes')}
+            >
+              <Check className="h-4 w-4" />
+              Save
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex-1"
+              disabled={actionsDisabled}
+              onClick={() => onAction('no')}
+            >
+              <X className="h-4 w-4" />
+              Cancel
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

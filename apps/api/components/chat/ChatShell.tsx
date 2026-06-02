@@ -49,7 +49,7 @@ export function ChatShell({
       <main className="relative flex h-full min-h-0 flex-1 flex-col">
         <MobileHeader />
         <NotificationsPanel />
-        <ChatWindow messages={messages} isStreaming={isStreaming} />
+        <ChatWindow messages={messages} isStreaming={isStreaming} onAction={send} />
         <InputBar onSend={send} disabled={isStreaming} />
         <FloatingDock
           onSendQuickAction={send}

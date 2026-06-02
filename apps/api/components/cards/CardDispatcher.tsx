@@ -9,7 +9,15 @@ import { TxnSavedCard } from './TxnSavedCard';
 import { InvoiceSavedCard } from './InvoiceSavedCard';
 import type { ChatCard } from '@/lib/chat/types';
 
-export function CardDispatcher({ card }: { card: ChatCard }) {
+export function CardDispatcher({
+  card,
+  onAction,
+  actionsDisabled,
+}: {
+  card: ChatCard;
+  onAction?: (text: string) => void;
+  actionsDisabled?: boolean;
+}) {
   switch (card.kind) {
     case 'PL':
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,8 +32,14 @@ export function CardDispatcher({ card }: { card: ChatCard }) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return <InvoicePreviewCard data={card.data as any} />;
     case 'CONFIRM_TXN':
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return <ConfirmTxnCard data={card.data as any} />;
+      return (
+        <ConfirmTxnCard
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          data={card.data as any}
+          onAction={onAction}
+          actionsDisabled={actionsDisabled}
+        />
+      );
     case 'TXN_SAVED':
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return <TxnSavedCard data={card.data as any} />;

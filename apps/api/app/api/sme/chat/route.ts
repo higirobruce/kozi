@@ -8,6 +8,7 @@ import { getLoanScoreForBusiness } from '@/lib/sme/loan';
 import { computeTotals, createInvoice } from '@/lib/sme/invoice';
 import { classifyIntent, type ClassifiedIntent } from '@/lib/ai/intent';
 import {
+  generateFreeChat,
   generateInvoiceItems,
   generatePLNarrative,
   generateTaxGuidance,
@@ -16,7 +17,7 @@ import { type Language } from '@/lib/ai/sme-prompts';
 import {
   type ConvState,
   type PendingAction,
-  clearPending,
+  type PendingTransaction,
   getConvState,
   setConvState,
 } from '@/lib/ai/session-store';
@@ -141,8 +142,10 @@ async function runChatTurn(args: {
   state.language = language;
 
   const pendingDescription = state.pending
-    ? state.pending.kind === 'CONFIRM_TRANSACTION'
-      ? `confirmation of a pending ${state.pending.direction === 'INBOUND' ? 'income' : 'expense'} entry`
+    ? state.pending.kind === 'CONFIRM_TRANSACTIONS'
+      ? `confirmation of ${state.pending.transactions.length} pending ${
+          state.pending.transactions.length === 1 ? 'entry' : 'entries'
+        }`
       : 'confirmation of a pending invoice'
     : null;
 
@@ -153,10 +156,9 @@ async function runChatTurn(args: {
       await handleConfirm({ userId, businessId, state, send });
       break;
     case 'CANCEL':
-      await handleCancel({ userId, send });
+      handleCancel({ state, send });
       break;
-    case 'INCOME_ENTRY':
-    case 'EXPENSE_ENTRY':
+    case 'TRANSACTION_ENTRY':
       await handleTransactionEntry({ userId, intent, state, send });
       break;
     case 'PL_REQUEST':
@@ -173,10 +175,7 @@ async function runChatTurn(args: {
       break;
     case 'FREE_CHAT':
     default:
-      send({
-        type: 'text',
-        text: 'Got it. The streaming free-chat handler is wired in the next iteration — for now I can record income/expenses, generate P&L, tax guidance, loan scores, and invoices. Try one of those.',
-      });
+      await handleFreeChat({ businessId, message, language, send });
       break;
   }
 
@@ -187,43 +186,56 @@ async function runChatTurn(args: {
 // Intent handlers
 // =========================================================
 
+function describeEntry(t: PendingTransaction): string {
+  const kind = t.direction === 'INBOUND' ? 'income' : 'an expense';
+  return `${kind} of **${t.amount.toLocaleString('en-US')} RWF** via ${t.paymentMethod.toLowerCase()}${
+    t.description ? ` (${t.description})` : ''
+  }`;
+}
+
 async function handleTransactionEntry(args: {
   userId: string;
-  intent: Extract<ClassifiedIntent, { intent: 'INCOME_ENTRY' | 'EXPENSE_ENTRY' }>;
+  intent: Extract<ClassifiedIntent, { intent: 'TRANSACTION_ENTRY' }>;
   state: ConvState;
   send: (event: ChatEvent) => void;
 }) {
   const { intent, state, send } = args;
-  const direction = intent.intent === 'INCOME_ENTRY' ? 'INBOUND' : 'OUTBOUND';
-  const paymentMethod = intent.paymentMethod ?? 'CASH';
 
-  const pending: PendingAction = {
-    kind: 'CONFIRM_TRANSACTION',
-    direction,
-    amount: intent.amount,
-    paymentMethod,
-    description: intent.description,
-    counterparty: intent.counterparty,
-  };
+  const transactions: PendingTransaction[] = intent.transactions.map((t) => ({
+    direction: t.direction,
+    amount: t.amount,
+    paymentMethod: t.paymentMethod ?? 'CASH',
+    description: t.description,
+    counterparty: t.counterparty,
+  }));
 
+  const pending: PendingAction = { kind: 'CONFIRM_TRANSACTIONS', transactions };
   state.pending = pending;
 
-  send({
-    type: 'card',
-    card: 'CONFIRM_TXN',
-    data: {
-      direction,
-      amount: intent.amount,
-      paymentMethod,
-      description: intent.description ?? null,
-      counterparty: intent.counterparty ?? null,
-      autoCategoryHint: resolveCategory(intent.description, direction),
-    },
-  });
+  // One confirm card per entry — the client appends cards in order.
+  for (const t of transactions) {
+    send({
+      type: 'card',
+      card: 'CONFIRM_TXN',
+      data: {
+        direction: t.direction,
+        amount: t.amount,
+        paymentMethod: t.paymentMethod,
+        description: t.description ?? null,
+        counterparty: t.counterparty ?? null,
+        autoCategoryHint: resolveCategory(t.description, t.direction),
+      },
+    });
+  }
   send({ type: 'state', pending: pending.kind });
+
+  const summary = transactions.map(describeEntry).join(' and ');
+  const lead = transactions.length === 1 ? 'I have' : `I have ${transactions.length} entries:`;
   send({
     type: 'text',
-    text: `I have ${direction === 'INBOUND' ? 'income' : 'an expense'} of **${intent.amount.toLocaleString('en-US')} RWF** via ${paymentMethod.toLowerCase()}${intent.description ? ` (${intent.description})` : ''}. Reply **yes** to save, or **no** to cancel.`,
+    text: `${lead} ${summary}. Reply **yes** to save${
+      transactions.length > 1 ? ' all' : ''
+    }, or **no** to cancel.`,
   });
 }
 
@@ -243,36 +255,45 @@ async function handleConfirm(args: {
     return;
   }
 
-  if (pending.kind === 'CONFIRM_TRANSACTION') {
-    const category = resolveCategory(pending.description, pending.direction);
-    const txn = await prisma.businessTransaction.create({
-      data: {
-        businessId,
-        amount: new Prisma.Decimal(pending.amount),
-        direction: pending.direction,
-        category,
-        paymentMethod: pending.paymentMethod,
-        description: pending.description ?? null,
-        counterparty: pending.counterparty ?? null,
-        occurredAt: new Date(),
-      },
-    });
+  if (pending.kind === 'CONFIRM_TRANSACTIONS') {
+    // Persist all entries atomically so a partial save can't happen.
+    const created = await prisma.$transaction(
+      pending.transactions.map((t) =>
+        prisma.businessTransaction.create({
+          data: {
+            businessId,
+            amount: new Prisma.Decimal(t.amount),
+            direction: t.direction,
+            category: resolveCategory(t.description, t.direction),
+            paymentMethod: t.paymentMethod,
+            description: t.description ?? null,
+            counterparty: t.counterparty ?? null,
+            occurredAt: new Date(),
+          },
+        }),
+      ),
+    );
     state.pending = null;
-    send({
-      type: 'card',
-      card: 'TXN_SAVED',
-      data: {
-        id: txn.id,
-        direction: txn.direction,
-        amount: txn.amount.toString(),
-        category: txn.category,
-        paymentMethod: txn.paymentMethod,
-      },
-    });
+    for (const txn of created) {
+      send({
+        type: 'card',
+        card: 'TXN_SAVED',
+        data: {
+          id: txn.id,
+          direction: txn.direction,
+          amount: txn.amount.toString(),
+          category: txn.category,
+          paymentMethod: txn.paymentMethod,
+        },
+      });
+    }
     send({ type: 'state', pending: null });
     send({
       type: 'text',
-      text: `Saved as **${category}**. Anything else?`,
+      text:
+        created.length === 1
+          ? `Saved as **${created[0]!.category}**. Anything else?`
+          : `Saved ${created.length} entries. Anything else?`,
     });
     return;
   }
@@ -304,8 +325,10 @@ async function handleConfirm(args: {
   }
 }
 
-async function handleCancel(args: { userId: string; send: (event: ChatEvent) => void }) {
-  await clearPending(args.userId);
+function handleCancel(args: { state: ConvState; send: (event: ChatEvent) => void }) {
+  // Mutate the local state — runChatTurn persists it at the end of the turn.
+  // Clearing Redis directly here would be overwritten by that final write.
+  args.state.pending = null;
   args.send({ type: 'state', pending: null });
   args.send({ type: 'text', text: 'Cancelled. Nothing was saved.' });
 }
@@ -381,6 +404,32 @@ async function handleLoanQuery(args: {
         ? `Top gap: ${score.gaps[0]?.label}.`
         : 'No major gaps detected.'
     } Recommended lenders: ${score.recommendedLenders.join(', ')}.`,
+  });
+}
+
+async function handleFreeChat(args: {
+  businessId: string;
+  message: string;
+  language: Language;
+  send: (event: ChatEvent) => void;
+}) {
+  const business = await prisma.business.findUnique({
+    where: { id: args.businessId },
+    select: { name: true, sector: true },
+  });
+
+  const narrative = await generateFreeChat({
+    message: args.message,
+    language: args.language,
+    businessName: business?.name ?? 'your business',
+    sector: business?.sector ?? 'GENERAL',
+  });
+  args.send({ type: 'text', text: narrative.text });
+  args.send({
+    type: 'usage',
+    inputTokens: narrative.inputTokens,
+    outputTokens: narrative.outputTokens,
+    cacheRead: narrative.cacheReadInputTokens,
   });
 }
 

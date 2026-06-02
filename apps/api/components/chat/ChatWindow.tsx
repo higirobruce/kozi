@@ -7,9 +7,11 @@ import type { ChatMessage } from '@/lib/chat/types';
 export function ChatWindow({
   messages,
   isStreaming,
+  onAction,
 }: {
   messages: ChatMessage[];
   isStreaming: boolean;
+  onAction?: (text: string) => void;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -28,7 +30,16 @@ export function ChatWindow({
           </p>
         </div>
       ) : (
-        messages.map((m) => <MessageBubble key={m.id} message={m} />)
+        messages.map((m, i) => (
+          <MessageBubble
+            key={m.id}
+            message={m}
+            // Only the latest message owns the live pending action, so confirm
+            // buttons appear there alone — never on scrolled-back history.
+            onAction={i === messages.length - 1 ? onAction : undefined}
+            actionsDisabled={isStreaming}
+          />
+        ))
       )}
       <div ref={bottomRef} />
     </div>

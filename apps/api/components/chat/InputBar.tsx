@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp, Mic, Plus } from 'lucide-react';
 import { QuickActions } from './QuickActions';
 
@@ -12,6 +12,7 @@ export function InputBar({
   disabled: boolean;
 }) {
   const [value, setValue] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -31,9 +32,21 @@ export function InputBar({
     <div className="px-4 pb-4 pt-3 md:px-10 md:pb-8">
       <QuickActions
         disabled={disabled}
-        onPick={(prompt) => {
+        onPick={(prompt, mode) => {
           if (disabled) return;
-          onSend(prompt);
+          if (mode === 'send') {
+            onSend(prompt);
+            return;
+          }
+          // Prefill the box and drop the cursor at the end so the user can
+          // finish the sentence (e.g. add the amount) before sending.
+          setValue(prompt);
+          requestAnimationFrame(() => {
+            const el = textareaRef.current;
+            if (!el) return;
+            el.focus();
+            el.setSelectionRange(prompt.length, prompt.length);
+          });
         }}
       />
 
@@ -50,6 +63,7 @@ export function InputBar({
         </button>
 
         <textarea
+          ref={textareaRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}

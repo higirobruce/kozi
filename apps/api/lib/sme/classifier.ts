@@ -40,17 +40,19 @@ const INCOME_RULES: Ruleset = [
 
 const EXPENSE_RULES: Ruleset = [
   ['LOAN_REPAYMENT', ['loan repayment', 'paid back loan', 'installment', 'kwishyura inguzanyo']],
-  ['TAX_PAYMENT', ['tax', 'vat', 'rra', 'withholding', 'paye', 'imisoro', 'umusoro']],
+  // Payroll terms win over the generic "tax" keyword below — otherwise
+  // "paid employees, tax inclusive" mis-classifies as TAX_PAYMENT.
+  [
+    'STAFF_WAGES',
+    ['salary', 'salaries', 'wages', 'staff', 'employee', 'payroll', 'abakozi', 'umushahara'],
+  ],
+  ['TAX_PAYMENT', ['tax payment', 'pay tax', 'paid tax', 'vat', 'rra', 'withholding', 'paye', 'imisoro', 'umusoro']],
   [
     'MOBILE_MONEY_FEES',
     ['momo fee', 'mobile money fee', 'transaction fee', 'mtn fee', 'airtel fee'],
   ],
   ['UTILITIES', ['electricity', 'water bill', 'internet', 'wifi', 'amashanyarazi', 'amazi']],
   ['RENT', ['shop rent', 'office rent', 'rent paid', 'ubukode', 'premises']],
-  [
-    'STAFF_WAGES',
-    ['salary', 'wages', 'staff', 'employee', 'payroll', 'abakozi', 'umushahara'],
-  ],
   [
     'TRANSPORT',
     ['transport', 'fuel', 'petrol', 'diesel', 'taxi', 'moto', 'bus fare', 'gutwara'],

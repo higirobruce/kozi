@@ -5,6 +5,7 @@ import { SME_METADATA, SME_MODEL, anthropic, cachedSystem } from './client';
 import {
   INVOICE_ITEM_PARSER_INSTRUCTIONS,
   SME_SYSTEM_PROMPT,
+  buildFreeChatUserMessage,
   buildInvoiceItemsUserMessage,
   buildLoanPackageUserMessage,
   buildPLNarrativeUserMessage,
@@ -91,6 +92,18 @@ export function generateLoanPackageNarrative(args: {
 }): Promise<NarrativeResult> {
   const userMessage = buildLoanPackageUserMessage(args);
   return runNarrative(userMessage, { maxTokens: 8000, effort: 'high' });
+}
+
+export function generateFreeChat(args: {
+  message: string;
+  language: Language;
+  businessName: string;
+  sector: string;
+}): Promise<NarrativeResult> {
+  const userMessage = buildFreeChatUserMessage(args);
+  // Short, low-effort replies — this path handles greetings and general Q&A,
+  // not heavy analysis.
+  return runNarrative(userMessage, { maxTokens: 800, effort: 'low' });
 }
 
 // =========================================================

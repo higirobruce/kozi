@@ -225,6 +225,27 @@ ${ask}
 - Stay under 500 words.`;
 }
 
+export function buildFreeChatUserMessage(args: {
+  message: string;
+  language: Language;
+  businessName: string;
+  sector: string;
+}): string {
+  return `The business owner (${args.businessName}, sector: ${args.sector}) sent a message that did not match a specific action (recording a transaction, P&L report, tax position, loan readiness, or invoice).
+
+Their message:
+"""
+${args.message}
+"""
+
+Reply helpfully and briefly in ${LANGUAGE_NAMES[args.language]}:
+- If it is a greeting or thanks, respond warmly in one or two sentences.
+- If it is a general finance, RRA/tax, or business-registration question you can answer from your Rwanda SME knowledge, answer it concisely.
+- If a good answer would need their actual figures (e.g. "how much profit did I make?", "what do I owe in VAT?"), do NOT guess — tell them which feature gives that answer and the exact phrase to use (e.g. say: ask "show my P&L for this month", or "am I ready for a loan?").
+- Never invent any of their financial figures.
+Keep the whole reply under 120 words. When it fits, end by pointing to the single most relevant next action they can take here.`;
+}
+
 export const INVOICE_ITEM_PARSER_INSTRUCTIONS = `You receive a free-text description of products or services to invoice. Extract structured line items.
 
 Rules:

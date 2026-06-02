@@ -12,14 +12,19 @@ export type ConvState = {
   lastActiveAt: number; // ms epoch
 };
 
+export type PendingTransaction = {
+  direction: 'INBOUND' | 'OUTBOUND';
+  amount: number;
+  paymentMethod: 'MOMO' | 'CASH' | 'BANK' | 'CHEQUE';
+  description?: string;
+  counterparty?: string;
+};
+
 export type PendingAction =
   | {
-      kind: 'CONFIRM_TRANSACTION';
-      direction: 'INBOUND' | 'OUTBOUND';
-      amount: number;
-      paymentMethod: 'MOMO' | 'CASH' | 'BANK' | 'CHEQUE';
-      description?: string;
-      counterparty?: string;
+      // One or more transactions awaiting a single yes/no confirmation.
+      kind: 'CONFIRM_TRANSACTIONS';
+      transactions: PendingTransaction[];
     }
   | {
       kind: 'CONFIRM_INVOICE';

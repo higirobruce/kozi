@@ -44,8 +44,24 @@ function renderText(text: string): React.ReactNode {
   });
 }
 
-export function MessageBubble({ message }: { message: ChatMessage }) {
+export function MessageBubble({
+  message,
+  onAction,
+  actionsDisabled,
+}: {
+  message: ChatMessage;
+  onAction?: (text: string) => void;
+  actionsDisabled?: boolean;
+}) {
   const isAgent = message.role === 'agent';
+
+  // A transaction batch confirms as a unit, so only one Save/Cancel pair is
+  // shown — on the last CONFIRM_TXN card. (MessageBubble only receives
+  // `onAction` at all for the latest message, so older cards are never live.)
+  const lastConfirmIdx = message.cards.reduce(
+    (last, c, i) => (c.kind === 'CONFIRM_TXN' ? i : last),
+    -1,
+  );
 
   return (
     <div className={cn('flex w-full', isAgent ? 'justify-start' : 'justify-end')}>
@@ -58,7 +74,12 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
         {message.cards.length > 0 && (
           <div className="w-full space-y-3">
             {message.cards.map((card, i) => (
-              <CardDispatcher key={i} card={card} />
+              <CardDispatcher
+                key={i}
+                card={card}
+                onAction={i === lastConfirmIdx ? onAction : undefined}
+                actionsDisabled={actionsDisabled}
+              />
             ))}
           </div>
         )}
@@ -86,15 +107,19 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           </div>
         )}
 
-        {isAgent && message.usage?.inputTokens != null && (
-          <div className="text-[10px] tabular-nums text-muted-foreground/80">
-            {message.usage.inputTokens.toLocaleString()} in ·{' '}
-            {(message.usage.outputTokens ?? 0).toLocaleString()} out
-            {message.usage.cacheRead
-              ? ` · ${message.usage.cacheRead.toLocaleString()} cached`
-              : ''}
-          </div>
-        )}
+        {/* Token usage is developer telemetry — never shown to end users in
+            production. Toggle with NEXT_PUBLIC_SHOW_TOKENS=1 in dev. */}
+        {isAgent &&
+          message.usage?.inputTokens != null &&
+          process.env.NEXT_PUBLIC_SHOW_TOKENS === '1' && (
+            <div className="text-[10px] tabular-nums text-muted-foreground/80">
+              {message.usage.inputTokens.toLocaleString()} in ·{' '}
+              {(message.usage.outputTokens ?? 0).toLocaleString()} out
+              {message.usage.cacheRead
+                ? ` · ${message.usage.cacheRead.toLocaleString()} cached`
+                : ''}
+            </div>
+          )}
       </div>
     </div>
   );
