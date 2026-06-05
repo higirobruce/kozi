@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kozi — Roadmap Brainstorm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#FAF9F5;
+    --paper-2:#F2EFE6;
+    --paper-3:#ECE8DB;
+    --ink:#1B1A17;
+    --ink-2:#5A544B;
+    --ink-3:#857E72;
+    --line:#E4DECD;
+    --line-2:#D8D1BD;
+    --clay:#C15F3C;        /* primary accent — marks what we'd ADD */
+    --clay-deep:#A24A2C;
+    --clay-tint:#F3E2D7;
+    --sage:#4B7A63;        /* shipped */
+    --sage-tint:#E1ECE3;
+    --amber:#9C7A22;       /* partial */
+    --amber-tint:#F0E8CF;
+    --slate:#5E6B78;       /* future */
+    --slate-tint:#E4E7EA;
+    --serif:"Newsreader", Georgia, "Times New Roman", serif;
+    --sans:"Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px}
+
+  /* ---- top nav ---- */
+  nav.top{
+    position:sticky; top:0; z-index:40;
+    background:rgba(250,249,245,.86); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.top .wrap{display:flex; align-items:center; gap:22px; height:56px}
+  nav.top .brand{font-family:var(--serif); font-weight:600; font-size:19px; letter-spacing:.2px}
+  nav.top .brand b{color:var(--clay)}
+  nav.top .links{display:flex; gap:20px; margin-left:auto; flex-wrap:wrap}
+  nav.top a{color:var(--ink-2); text-decoration:none; font-size:13.5px; font-weight:500}
+  nav.top a:hover{color:var(--clay)}
+  @media(max-width:780px){ nav.top .links{display:none} }
+
+  /* ---- hero ---- */
+  header.hero{padding:74px 0 40px; border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--clay); font-weight:600; margin:0 0 18px;
+  }
+  h1{
+    font-family:var(--serif); font-weight:500; font-size:58px; line-height:1.04;
+    letter-spacing:-.5px; margin:0 0 20px;
+  }
+  h1 .ki{font-style:italic; color:var(--ink-2)}
+  .lede{font-size:20px; line-height:1.5; color:var(--ink-2); max-width:760px; margin:0 0 28px; font-family:var(--serif)}
+  .meta{display:flex; gap:10px 22px; flex-wrap:wrap; font-size:13px; color:var(--ink-3)}
+  .meta b{color:var(--ink-2); font-weight:600}
+
+  /* ---- section scaffolding ---- */
+  section{padding:58px 0; border-bottom:1px solid var(--line)}
+  .sec-eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-3); font-weight:600; margin:0 0 10px}
+  h2{font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.12; letter-spacing:-.3px; margin:0 0 14px}
+  h2 .num{color:var(--clay); font-style:italic; margin-right:.4em}
+  .sec-intro{font-size:17px; color:var(--ink-2); max-width:740px; margin:0 0 30px}
+
+  /* ---- thesis callout ---- */
+  .thesis{
+    background:var(--paper-2); border:1px solid var(--line-2); border-radius:14px;
+    padding:30px 32px; margin:6px 0 0;
+  }
+  .thesis p{margin:0; font-family:var(--serif); font-size:21px; line-height:1.5}
+  .thesis .hl{color:var(--clay); font-style:italic}
+
+  /* ---- shipped chips ---- */
+  .chips{display:flex; flex-wrap:wrap; gap:9px}
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--sage-tint); color:#2f5742; border:1px solid #cbe0d2;
+    padding:6px 12px; border-radius:999px; font-size:13px; font-weight:500;
+  }
+  .chip .dot{width:6px; height:6px; border-radius:50%; background:var(--sage)}
+
+  /* ---- gap matrix ---- */
+  table.gap{width:100%; border-collapse:collapse; margin-top:6px; font-size:14.5px}
+  table.gap th{
+    text-align:left; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-3); font-weight:600; padding:0 14px 10px; border-bottom:1px solid var(--line-2);
+  }
+  table.gap td{padding:13px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+  table.gap tr:hover td{background:var(--paper-2)}
+  table.gap .mod{font-weight:600; white-space:nowrap}
+  table.gap .today{color:var(--ink-2)}
+  table.gap .vision{color:var(--ink-2)}
+
+  /* ---- status pills ---- */
+  .pill{display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:600; letter-spacing:.02em; white-space:nowrap}
+  .pill.shipped{background:var(--sage-tint); color:#2f5742}
+  .pill.partial{background:var(--amber-tint); color:#6f5512}
+  .pill.new{background:var(--clay-tint); color:var(--clay-deep)}
+  .pill.future{background:var(--slate-tint); color:#3f4a55}
+
+  /* ---- legend / filter ---- */
+  .legend{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 26px}
+  .legend button{
+    font:inherit; cursor:pointer; background:transparent; border:1px solid var(--line-2);
+    padding:6px 13px; border-radius:999px; font-size:13px; color:var(--ink-2); font-weight:500;
+    display:inline-flex; align-items:center; gap:8px; transition:.15s;
+  }
+  .legend button .sw{width:9px; height:9px; border-radius:50%}
+  .legend button[aria-pressed="false"]{opacity:.4}
+  .legend button:hover{border-color:var(--ink-3)}
+  .sw.shipped{background:var(--sage)} .sw.partial{background:var(--amber)}
+  .sw.new{background:var(--clay)} .sw.future{background:var(--slate)}
+
+  /* ---- phases ---- */
+  .phase{margin-top:40px}
+  .phase:first-child{margin-top:8px}
+  .phase-head{display:flex; align-items:baseline; gap:16px; margin-bottom:6px}
+  .phase-tag{
+    font-family:var(--serif); font-style:italic; font-size:15px; color:var(--clay);
+    border:1px solid var(--line-2); border-radius:999px; padding:3px 14px; white-space:nowrap;
+    background:var(--paper-2);
+  }
+  .phase-head h3{font-family:var(--serif); font-weight:500; font-size:25px; margin:0; letter-spacing:-.2px}
+  .phase-when{color:var(--ink-3); font-size:13.5px; margin:2px 0 20px}
+
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+  @media(max-width:760px){ .cards{grid-template-columns:1fr} }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:13px; padding:20px 21px;
+    transition:.18s; position:relative;
+  }
+  .card:hover{border-color:var(--line-2); box-shadow:0 6px 22px -16px rgba(60,50,40,.5)}
+  .card.hide{display:none}
+  .card .ctop{display:flex; align-items:flex-start; gap:10px; margin-bottom:9px}
+  .card h4{font-family:var(--serif); font-weight:600; font-size:18.5px; margin:0; line-height:1.25; flex:1}
+  .card .effort{font-size:11px; font-weight:600; color:var(--ink-3); border:1px solid var(--line-2); border-radius:6px; padding:2px 7px; white-space:nowrap}
+  .card p{margin:0 0 12px; font-size:14.5px; color:var(--ink-2)}
+  .card .tags{display:flex; flex-direction:column; gap:6px; border-top:1px dashed var(--line-2); padding-top:11px}
+  .card .tag{font-size:12.5px; color:var(--ink-2); display:flex; gap:7px; align-items:baseline}
+  .card .tag .k{color:var(--clay); font-weight:600; white-space:nowrap}
+  .card .tag.built .k{color:var(--sage)}
+
+  /* ---- killer feature ---- */
+  .killer{
+    background:var(--ink); color:#F2EFE6; border-radius:16px; padding:38px 40px; margin-top:6px;
+  }
+  .killer .sec-eyebrow{color:#D8A98E}
+  .killer h2{color:#fff; margin-bottom:16px}
+  .killer p{color:#D9D3C7; font-size:16px; max-width:760px}
+  .killer .flow{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:26px 0 6px}
+  @media(max-width:760px){ .killer .flow{grid-template-columns:1fr; gap:12px} }
+  .killer .step{padding:16px 18px; border:1px solid #3a3833; border-radius:11px; margin-right:-1px; position:relative; background:#211f1b}
+  .killer .step .n{font-family:var(--serif); font-style:italic; color:#D8A98E; font-size:14px}
+  .killer .step h5{margin:6px 0 5px; font-size:14.5px; font-weight:600; color:#fff; font-family:var(--sans)}
+  .killer .step span{font-size:12.5px; color:#ADA697; line-height:1.45; display:block}
+  .killer .built{margin-top:22px; font-size:13.5px; color:#E7B499; border-top:1px solid #3a3833; padding-top:16px}
+  .killer .built b{color:#fff}
+
+  /* ---- principles ---- */
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media(max-width:760px){ .grid3{grid-template-columns:1fr} }
+  .principle{background:var(--paper-2); border:1px solid var(--line); border-radius:12px; padding:20px 21px}
+  .principle h4{font-family:var(--serif); font-weight:600; font-size:17px; margin:0 0 7px}
+  .principle p{margin:0; font-size:14px; color:var(--ink-2)}
+
+  /* ---- risks ---- */
+  .risk{display:flex; gap:14px; padding:15px 0; border-bottom:1px solid var(--line)}
+  .risk:last-child{border-bottom:0}
+  .risk .q{font-weight:600; flex:0 0 38%; font-size:14.5px}
+  .risk .a{color:var(--ink-2); font-size:14px}
+  @media(max-width:680px){ .risk{flex-direction:column; gap:4px} .risk .q{flex-basis:auto} }
+
+  footer{padding:42px 0 70px; color:var(--ink-3); font-size:13px}
+  footer p{margin:4px 0}
+  .pulley{color:var(--clay); font-weight:600}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <div class="brand"><b>Kozi</b> · roadmap</div>
+  <div class="links">
+    <a href="#today">Today</a>
+    <a href="#reframe">Reframe</a>
+    <a href="#gaps">Gap map</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#killer">The moat</a>
+    <a href="#bets">Bets</a>
+    <a href="#open">Open questions</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Product brainstorm · drawing from the Kozi brief</p>
+  <h1>From a finance <span class="ki">assistant</span><br/>to a business <span class="ki">operating system</span>.</h1>
+  <p class="lede">We set out to build a chat assistant for Rwandan SME owners. The Kozi brief reframes the prize: not advice, but <strong>legibility</strong> — making the daily act of running a business also the act of building a financial identity. Here is how what we&rsquo;ve already shipped becomes that, in three phases.</p>
+  <div class="meta">
+    <span><b>Today</b> SME Finance Assistant (chat-first, Kinyarwanda, opus-4-8)</span>
+    <span><b>Target</b> Kozi — Simple Business OS</span>
+    <span><b>Drafted</b> June 2026</span>
+  </div>
+</div></header>
+
+<!-- ============ TODAY ============ -->
+<section id="today"><div class="wrap">
+  <p class="sec-eyebrow">Where we are</p>
+  <h2><span class="num">01</span>The foundation is already in the ground</h2>
+  <p class="sec-intro">Most of Kozi&rsquo;s &ldquo;Phase 0&rdquo; — and several pieces it files under V1/V2 — already exist in our codebase. We are not starting at zero; we are re-pointing an assistant at a bigger job.</p>
+  <div class="chips">
+    <span class="chip"><span class="dot"></span>Conversational income / expense capture</span>
+    <span class="chip"><span class="dot"></span>Multi-transaction in one message</span>
+    <span class="chip"><span class="dot"></span>Monthly P&amp;L — by category, MoM delta, completeness score</span>
+    <span class="chip"><span class="dot"></span>RRA tax calendar + VAT/income estimates</span>
+    <span class="chip"><span class="dot"></span>Loan-readiness scorer (5-dimension) + lenders</span>
+    <span class="chip"><span class="dot"></span>Invoice lifecycle — edit, status, PDF, overdue</span>
+    <span class="chip"><span class="dot"></span>Proactive notifications (weekly, P&amp;L, tax, low-margin)</span>
+    <span class="chip"><span class="dot"></span>Subscriptions (Free / Premium + grace)</span>
+    <span class="chip"><span class="dot"></span>Phone-OTP auth · Kinyarwanda-first</span>
+    <span class="chip"><span class="dot"></span>AES-256-GCM field encryption · audit log</span>
+    <span class="chip"><span class="dot"></span>Admin portal</span>
+    <span class="chip"><span class="dot"></span>Intent classifier + confirm-card loop</span>
+  </div>
+</div></section>
+
+<!-- ============ REFRAME ============ -->
+<section id="reframe"><div class="wrap">
+  <p class="sec-eyebrow">The strategic reframe</p>
+  <h2><span class="num">02</span>One insight changes the whole plan</h2>
+  <div class="thesis">
+    <p>Kozi&rsquo;s killer feature is MoMo auto-reconciliation: <span class="hl">&ldquo;AI categorizes a transaction, the user confirms or corrects, the model improves.&rdquo;</span> That is precisely the intent-classifier + confirm-card loop we already shipped for chat. We don&rsquo;t need to invent the reconciliation experience — we need to feed it a transaction stream instead of a typed sentence.</p>
+  </div>
+</div></section>
+
+<!-- ============ GAP MAP ============ -->
+<section id="gaps"><div class="wrap">
+  <p class="sec-eyebrow">Module gap map</p>
+  <h2><span class="num">03</span>Kozi&rsquo;s seven modules, against our build</h2>
+  <p class="sec-intro">Where each Kozi module stands today, and the shape of the work to close it.</p>
+  <table class="gap">
+    <thead><tr><th>Module</th><th>What we have today</th><th>Kozi asks for</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mod">1 · Cash Book</td><td class="today">Chat-based income/expense with payment method on each txn</td><td class="vision">A fast one-screen entry + running balance <em>per account</em> (cash / MoMo / BK)</td><td><span class="pill partial">Partial</span></td></tr>
+      <tr><td class="mod">2 · MoMo reconciliation</td><td class="today">MoMo Collections stub; the categorize-confirm UX exists</td><td class="vision">MTN Open API pull + AI categorize/confirm; SMS-parse fallback</td><td><span class="pill new">To build</span></td></tr>
+      <tr><td class="mod">3 · BK integration</td><td class="today">—</td><td class="vision">BK Open API account link, statement pull, unmatched-item flagging</td><td><span class="pill new">To build</span></td></tr>
+      <tr><td class="mod">4 · Invoicing &amp; receipts</td><td class="today">Full invoice lifecycle + 18% VAT + PDF + overdue</td><td class="vision">WhatsApp share link, auto-mark-paid on linked account, cash receipts</td><td><span class="pill partial">Partial</span></td></tr>
+      <tr><td class="mod">5 · Stock tracker</td><td class="today">—</td><td class="vision">Products w/ cost+price, stock-in/out, low-stock, margin, sale→deduct</td><td><span class="pill new">To build</span></td></tr>
+      <tr><td class="mod">6 · Business Health / Credit Profile</td><td class="today">Loan-readiness scorer + weekly revenue digest</td><td class="vision">Payment-consistency score, 6-mo verifiable history, consent share token</td><td><span class="pill partial">Partial</span></td></tr>
+      <tr><td class="mod">7 · Tax &amp; RRA</td><td class="today">Tax calendar + VAT/income estimates</td><td class="vision">RRA-format export (turnover, VAT, PAYE) for employers</td><td><span class="pill partial">Partial</span></td></tr>
+      <tr><td class="mod">+ Accounts &amp; Contacts</td><td class="today">Invoices store a customer name as text</td><td class="vision">First-class Accounts (per method) + Contacts (customers/suppliers)</td><td><span class="pill new">To build</span></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<!-- ============ ROADMAP ============ -->
+<section id="roadmap"><div class="wrap">
+  <p class="sec-eyebrow">The roadmap</p>
+  <h2><span class="num">04</span>Three phases from assistant to OS</h2>
+  <p class="sec-intro">Sequenced so that nothing waits on an external API partnership it doesn&rsquo;t have to, and the data model is shaped on day one for what comes later. Filter by status:</p>
+
+  <div class="legend" id="legend">
+    <button data-f="new" aria-pressed="true"><span class="sw new"></span>To build</button>
+    <button data-f="partial" aria-pressed="true"><span class="sw partial"></span>Extend</button>
+    <button data-f="future" aria-pressed="true"><span class="sw future"></span>Future</button>
+    <button data-f="shipped" aria-pressed="true"><span class="sw shipped"></span>Builds on shipped</button>
+  </div>
+
+  <!-- PHASE A -->
+  <div class="phase">
+    <div class="phase-head"><span class="phase-tag">Phase A</span><h3>From assistant to ledger</h3></div>
+    <p class="phase-when">Now → ~6 weeks · no external API dependency · attacks the &ldquo;records once, forgets&rdquo; risk head-on</p>
+    <div class="cards">
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>Accounts as a first-class entity</h4><span class="effort">M</span></div>
+        <p>Promote payment method into an <code>Account</code> (cash, MoMo, BK…) with a running balance. Every transaction references one. This is the spine the whole vision hangs from.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Data model · &ldquo;balance per payment method&rdquo;</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Our BusinessTransaction already carries paymentMethod</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>Contacts — customers &amp; suppliers</h4><span class="effort">S</span></div>
+        <p>A real <code>Contact</code> record instead of an invoice text field. Unlocks &ldquo;3 late-paying customers&rdquo; insights, supplier spend, and reminder invoices.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Data model · Contacts[]</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Invoice customerName → linked Contact</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="partial">
+        <div class="ctop"><h4>30-second cash-book screen</h4><span class="effort">M</span></div>
+        <p>A structured one-screen entry beside the chat: amount → in/out → who → method. Chat is delightful for some; a tap-form is faster at a market stall.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 1 · &ldquo;one screen, one action, 30s&rdquo;</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Confirm-card data shape + classifier categories</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>MoMo SMS-parse reconciliation</h4><span class="effort">M</span></div>
+        <p>The killer feature&rsquo;s no-API path: parse MTN/Airtel payment SMS, run them through the existing categorize→confirm loop, drop them into the cash book. Ships before any partnership.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 2 fallback · &ldquo;SMS-parse, Higa architecture&rdquo;</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Intent classifier + confirm-card UX (already built)</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="shipped">
+        <div class="ctop"><h4>WhatsApp report &amp; daily nudge</h4><span class="effort">S</span></div>
+        <p>Deliver our existing weekly digest + a &ldquo;record today&rsquo;s sales in 30s&rdquo; nudge over WhatsApp. The engagement hook the brief leans on — we already generate the content.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 6 + GTM · WhatsApp daily nudge</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>BullMQ worker already emits weekly/low-margin digests</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>Offline-first PWA cash book</h4><span class="effort">L</span></div>
+        <p>IndexedDB local-first capture with sync-on-connect, so a vendor never loses a sale to a dead signal. Plus a sub-100KB page budget.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Design decisions · offline-capable core, low data</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Next.js 14 app; needs a service worker + sync queue</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE B -->
+  <div class="phase">
+    <div class="phase-head"><span class="phase-tag">Phase B</span><h3>Legibility &amp; integrations (V1)</h3></div>
+    <p class="phase-when">~Q3 · the data moat begins · some items gated on API approvals</p>
+    <div class="cards">
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>MTN MoMo Open API auto-sync</h4><span class="effort">L</span></div>
+        <p>Link the MoMo account, pull inflows/outflows automatically, separate business from personal. The clean break the user has never had — and the start of the moat.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 2 · the killer feature, full version</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>SMS-parse loop from Phase A + Accounts model</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>BK Open API account linking</h4><span class="effort">L</span></div>
+        <p>Pull BK statement transactions, reconcile against the cash book, flag unmatched items. For non-banked users it becomes an on-ramp: &ldquo;link a BK account to unlock your credit report.&rdquo;</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 3 · BK Open API (live March 2026)</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Same reconcile/unmatched plumbing as MoMo</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="new">
+        <div class="ctop"><h4>Stock tracker</h4><span class="effort">M</span></div>
+        <p>Products with cost + selling price, stock-in/out, low-stock alerts, a one-line margin read. Recording a sale deducts stock and books income in a single step.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 5 · lightweight, not full inventory</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Sale flows into existing transaction + category engine</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="partial">
+        <div class="ctop"><h4>Credit Profile + consent share token</h4><span class="effort">M</span></div>
+        <p>Turn loan-readiness into a living profile: payment-consistency score, 6-month verifiable history, and a user-generated <code>shareable_token</code> a lender can open. This is the bridge to revenue.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 6 · CreditProfile + shareable_token</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>5-dimension loan scorer already computes the inputs</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="partial">
+        <div class="ctop"><h4>Invoicing upgrades</h4><span class="effort">S</span></div>
+        <p>WhatsApp share link, auto-mark-paid when payment lands in a linked account, and a walk-in cash receipt generator.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 4 · share + auto-reconcile + receipts</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Existing invoice lifecycle + PDF pipeline</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="partial">
+        <div class="ctop"><h4>Pricing &amp; accountant channel</h4><span class="effort">M</span></div>
+        <p>Restructure to Free / Soma / Shira and add a multi-business dashboard for bookkeepers (the distribution vector). MoMo-billed subscriptions via the Collections rails.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Revenue model + accountant/agency tiers</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Existing subscription tiers + admin portal</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE C -->
+  <div class="phase">
+    <div class="phase-head"><span class="phase-tag">Phase C</span><h3>Financial services &amp; reach (V2)</h3></div>
+    <p class="phase-when">6 months+ · monetize the data, widen the rails</p>
+    <div class="cards">
+
+      <div class="card" data-status="partial">
+        <div class="ctop"><h4>RRA tax export</h4><span class="effort">M</span></div>
+        <p>One-click turnover, VAT, and PAYE summaries in RRA-compatible format. Designed-for from day one in the data model so it isn&rsquo;t a retrofit.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Module 7 · RRA readiness (V2)</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Existing VAT/income estimate engine + calendar</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="future">
+        <div class="ctop"><h4>Lender integration + commission</h4><span class="effort">L</span></div>
+        <p>Credit Profiles flow (with consent) to BK / Urwego / MFIs; referral commission on funded loans, micro-insurance upsell at the invoice moment.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Revenue · financial-services commission</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Phase B Credit Profile + share token</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="future">
+        <div class="ctop"><h4>Airtel Money &amp; eKash</h4><span class="effort">M</span></div>
+        <p>Airtel Open API (SMS-parse until live) and eKash / RNDPS 2.0 for a unified cross-account transaction history. Meet the money wherever it sits.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Payment philosophy · every method first-class</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Account abstraction + reconcile loop generalize</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-status="future">
+        <div class="ctop"><h4>Native mobile app + Rwanda hosting</h4><span class="effort">L</span></div>
+        <p>React Native on the same backend, plus migrating to a Rwanda data centre with a Data Protection Law compliance badge and consent registry — a trust unlock at scale.</p>
+        <div class="tags">
+          <div class="tag"><span class="k">↳ from Kozi</span><span>Phase 3 + data residency (Law 058/2021)</span></div>
+          <div class="tag built"><span class="k">↳ builds on</span><span>Existing API surface; encryption already in place</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ KILLER ============ -->
+<section id="killer"><div class="wrap">
+  <div class="killer">
+    <p class="sec-eyebrow">The moat, concretely</p>
+    <h2>Reconciliation is a UX we already shipped</h2>
+    <p>The brief calls MoMo auto-reconciliation &ldquo;technically non-trivial&rdquo; and the basis of the moat. The hard part for most teams is the human-in-the-loop categorization. For us, that loop is done — it&rsquo;s the chat confirm-card, pointed at a different input.</p>
+    <div class="flow">
+      <div class="step"><span class="n">01</span><h5>Ingest</h5><span>MoMo/BK API or parsed SMS yields a raw money movement with a reference.</span></div>
+      <div class="step"><span class="n">02</span><h5>Classify</h5><span>The intent classifier labels it: customer payment, supplier, personal withdrawal.</span></div>
+      <div class="step"><span class="n">03</span><h5>Confirm</h5><span>The same confirm-card asks the owner to accept or correct — one tap.</span></div>
+      <div class="step"><span class="n">04</span><h5>Post</h5><span>It lands in the cash book against the right Account; the model learns.</span></div>
+    </div>
+    <p class="built">Already built: <b>steps 02 and 03.</b> The new work is the ingest adapters (step 01) and the Account ledger (step 04) — both in Phase A/B. Every month a business reconciles, switching cost grows.</p>
+  </div>
+</div></section>
+
+<!-- ============ BETS ============ -->
+<section id="bets"><div class="wrap">
+  <p class="sec-eyebrow">Cross-cutting bets</p>
+  <h2><span class="num">05</span>Principles that decide the details</h2>
+  <p class="sec-intro">These aren&rsquo;t features — they&rsquo;re constraints that should shape every feature above.</p>
+  <div class="grid3">
+    <div class="principle"><h4>Offline is non-negotiable</h4><p>The cash book must record without signal. Local-first capture, sync later. Connectivity loses sales for the user, and trust for us.</p></div>
+    <div class="principle"><h4>Kinyarwanda-first, not -also</h4><p>We already default to Kinyarwanda — keep it the primary string, English the toggle, across every new module and the WhatsApp nudges.</p></div>
+    <div class="principle"><h4>Engagement &gt; features</h4><p>The top risk is &ldquo;records once, forgets.&rdquo; The WhatsApp nudge + weekly report are the retention engine; treat them as core, not garnish.</p></div>
+    <div class="principle"><h4>Shape data for V2 now</h4><p>Accounts, Contacts, and a clean Transaction source field (<code>manual / momo_sync / bk_sync / sms_parse</code>) make RRA export and credit profiles cheap later.</p></div>
+    <div class="principle"><h4>Consent is the product</h4><p>Financial data sharing must be explicit and user-initiated (share token). It&rsquo;s both the revenue mechanism and the compliance posture under Law 058/2021.</p></div>
+    <div class="principle"><h4>Meet the money where it is</h4><p>Cash, MoMo, Airtel, BK, eKash — every rail a first-class Account. The abstraction we build once pays off at each new integration.</p></div>
+  </div>
+</div></section>
+
+<!-- ============ OPEN ============ -->
+<section id="open"><div class="wrap">
+  <p class="sec-eyebrow">Dependencies &amp; open questions</p>
+  <h2><span class="num">06</span>What we need to learn before betting big</h2>
+  <p class="sec-intro">The roadmap front-loads work that doesn&rsquo;t depend on these — but Phase B&rsquo;s value hinges on the answers.</p>
+  <div class="risk"><div class="q">MTN MoMo Open API access &amp; timeline</div><div class="a">Is the Rwanda Open API program accepting new developer registrations, and how long is approval? Phase A&rsquo;s SMS-parse path de-risks the wait.</div></div>
+  <div class="risk"><div class="q">BK Open API live endpoints</div><div class="a">Which are available today — account info, transaction history, payment initiation? Determines whether BK is V1 auto-sync or CSV import.</div></div>
+  <div class="risk"><div class="q">Data Protection Law 058/2021</div><div class="a">Does storing MoMo/BK transaction data require consent registration with NCSA/RISA? Shapes the consent flow and hosting decision.</div></div>
+  <div class="risk"><div class="q">Willingness to pay (Soma @ RWF 3,500)</div><div class="a">Will a salon owner find the paid tier worth it? Validate before building the paid wall; the free cash book + report must already feel essential.</div></div>
+  <div class="risk"><div class="q">Accountant channel size</div><div class="a">How many informal bookkeepers operate in Kigali? If meaningful, the multi-business dashboard is the cheapest distribution we have.</div></div>
+  <div class="risk"><div class="q">RDB verification</div><div class="a">Can we auto-verify an RDB number for a &ldquo;verified business&rdquo; badge? A cheap trust signal if the endpoint exists.</div></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p><span class="pulley">Kozi</span> — &ldquo;to hold, to keep, to manage.&rdquo; Brainstorm draft, June 2026.</p>
+  <p>Built from the Kozi product brief, mapped against the current SME Finance Assistant codebase. Not a commitment — a thinking artifact.</p>
+</div></footer>
+
+<script>
+  // Status filter — toggles cards; degrades to all-visible if JS is off.
+  (function(){
+    var legend = document.getElementById('legend');
+    if(!legend) return;
+    var active = {new:true, partial:true, future:true, shipped:true};
+    legend.addEventListener('click', function(e){
+      var btn = e.target.closest('button'); if(!btn) return;
+      var f = btn.dataset.f;
+      active[f] = !active[f];
+      btn.setAttribute('aria-pressed', String(active[f]));
+      document.querySelectorAll('.card[data-status]').forEach(function(c){
+        c.classList.toggle('hide', !active[c.dataset.status]);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
