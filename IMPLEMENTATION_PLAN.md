@@ -114,7 +114,7 @@ TZ="Africa/Kigali"
 **Ship: Repo, database schema, and auth running locally**
 
 ### Repo & Environment
-- Create new repository: `sme-assistant`
+- Create new repository: `kozi`
 - Initialize Next.js 14 App Router with TypeScript strict mode
 - Set up Turborepo monorepo: `apps/api`, `packages/db`, `packages/types`, `packages/config`
 - Configure Tailwind CSS and shadcn/ui
