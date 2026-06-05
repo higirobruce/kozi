@@ -222,7 +222,7 @@ TZ="Africa/Kigali"
 ### Claude Client (`lib/ai/client.ts`)
 - Anthropic client initialisation with error handling and exponential backoff retry (3 attempts)
 - Never pass raw transaction descriptions to Claude — aggregated summaries only
-- Tag all API calls with `metadata: { product: 'sme-assistant' }` for billing visibility
+- Tag all API calls with `metadata: { product: 'kozi' }` for billing visibility
 
 ### System Prompts (`lib/ai/sme-prompts.ts`)
 - `SME_SYSTEM_PROMPT` — Rwanda SME context, RRA knowledge, tone (trusted accountant), language rules, disclaimer requirements

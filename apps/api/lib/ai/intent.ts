@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import { SME_METADATA, SME_MODEL, anthropic } from './client';
+import { KOZI_METADATA, SME_MODEL, anthropic } from './client';
 
 // Flat-ish schema — Anthropic's structured outputs reject the `$defs` that
 // Zod v4 emits for discriminated unions, so we keep a single top-level object
@@ -121,7 +121,7 @@ export async function classifyIntent(args: {
   const response = await anthropic.messages.parse({
     model: SME_MODEL,
     max_tokens: 1500,
-    metadata: SME_METADATA,
+    metadata: KOZI_METADATA,
     thinking: { type: 'disabled' },
     system: INTENT_INSTRUCTIONS,
     messages: [

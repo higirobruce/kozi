@@ -130,7 +130,7 @@ curl -X POST https://sme.yourdomain.rw/api/auth/otp/send \
 
 - **PM2:** `pm2 logs sme-web`, `pm2 logs sme-worker`, `pm2 monit`
 - **UptimeRobot:** point a free monitor at `https://sme.yourdomain.rw/`
-- **Anthropic console:** the API client tags every call with `metadata.user_id=sme-assistant`, so spend filters cleanly
+- **Anthropic console:** the API client tags every call with `metadata.user_id=kozi`, so spend filters cleanly
 - **Postgres:** `docker compose exec postgres psql -U sme -d sme_development -c "SELECT count(*) FROM \"AuditLog\""`
 
 ## Manual subscription activation (beta)

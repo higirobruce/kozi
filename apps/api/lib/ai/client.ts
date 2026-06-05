@@ -32,7 +32,7 @@ export const anthropic = new Proxy({} as Anthropic, {
 export const SME_MODEL = 'claude-opus-4-8';
 
 /** Tags every API call so spend is attributable in the Anthropic console. */
-export const SME_METADATA = { user_id: 'sme-assistant' } as const;
+export const KOZI_METADATA = { user_id: 'kozi' } as const;
 
 /**
  * Wrap a system-prompt string into the cache-control-friendly array form.

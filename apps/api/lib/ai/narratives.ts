@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { type Language } from './sme-prompts';
-import { SME_METADATA, SME_MODEL, anthropic, cachedSystem } from './client';
+import { KOZI_METADATA, SME_MODEL, anthropic, cachedSystem } from './client';
 import {
   INVOICE_ITEM_PARSER_INSTRUCTIONS,
   SME_SYSTEM_PROMPT,
@@ -30,7 +30,7 @@ async function runNarrative(
   const response = await anthropic.messages.create({
     model: SME_MODEL,
     max_tokens: options.maxTokens ?? 8000,
-    metadata: SME_METADATA,
+    metadata: KOZI_METADATA,
     system: cachedSystem(SME_SYSTEM_PROMPT),
     thinking: { type: 'adaptive' },
     output_config: { effort: options.effort ?? 'medium' },
@@ -130,7 +130,7 @@ export async function generateInvoiceItems(text: string): Promise<{
   const response = await anthropic.messages.parse({
     model: SME_MODEL,
     max_tokens: 4000,
-    metadata: SME_METADATA,
+    metadata: KOZI_METADATA,
     system: INVOICE_ITEM_PARSER_INSTRUCTIONS,
     messages: [{ role: 'user', content: buildInvoiceItemsUserMessage(text) }],
     // SDK helper types target Zod v3 but the runtime accepts v4 schemas.
