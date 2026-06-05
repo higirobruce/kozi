@@ -16,7 +16,7 @@ pnpm infra:up                # Postgres :5433 + Redis :6380 via docker-compose
 pnpm db:migrate              # prisma migrate dev
 pnpm db:seed                 # seed test business + 30 transactions
 pnpm dev                     # Next.js on http://localhost:3001 (login: any RW phone, OTP 123456)
-pnpm --filter @sme/api worker   # BullMQ notification worker (separate process)
+pnpm --filter @kozi/api worker   # BullMQ notification worker (separate process)
 
 pnpm test                    # all vitest suites
 pnpm type-check              # tsc --noEmit across workspaces
@@ -24,15 +24,15 @@ pnpm lint                    # next lint + eslint
 pnpm db:studio               # Prisma Studio
 ```
 
-Run a **single test file** (from `apps/api`): `pnpm --filter @sme/api exec vitest run lib/sme/pl.test.ts`. Watch a file: `... vitest lib/sme/pl.test.ts`.
+Run a **single test file** (from `apps/api`): `pnpm --filter @kozi/api exec vitest run lib/sme/pl.test.ts`. Watch a file: `... vitest lib/sme/pl.test.ts`.
 
-Trigger one notification job without the worker: `pnpm --filter @sme/api exec tsx scripts/run-job-once.ts <job>` where `<job>` is `monthly-pl-digest | tax-deadline | weekly-revenue | low-margin | invoice-overdue`.
+Trigger one notification job without the worker: `pnpm --filter @kozi/api exec tsx scripts/run-job-once.ts <job>` where `<job>` is `monthly-pl-digest | tax-deadline | weekly-revenue | low-margin | invoice-overdue`.
 
 Ports 5433/6380 are deliberate — they avoid clashing with host-installed Postgres/Redis. `apps/api/.env.local` is a symlink to the repo-root `.env.local`.
 
 ## Architecture
 
-Monorepo: **`apps/api`** is the only app (Next.js 14 App Router, the entire product) plus a standalone worker process. Three workspace packages: **`@sme/db`** (Prisma schema + singleton client), **`@sme/types`** (shared TS types), **`@sme/config`** (eslint base). Both `prisma` and `pdfkit` are in `serverComponentsExternalPackages` in `next.config.mjs` — **PDF routes 500 with a missing `.afm` file if `pdfkit` is removed from that list.**
+Monorepo: **`apps/api`** is the only app (Next.js 14 App Router, the entire product) plus a standalone worker process. Three workspace packages: **`@kozi/db`** (Prisma schema + singleton client), **`@kozi/types`** (shared TS types), **`@kozi/config`** (eslint base). Both `prisma` and `pdfkit` are in `serverComponentsExternalPackages` in `next.config.mjs` — **PDF routes 500 with a missing `.afm` file if `pdfkit` is removed from that list.**
 
 ### Request shape
 
@@ -62,7 +62,7 @@ Pure-ish compute modules, each unit-tested: `pl.ts` (P&L by category, MoM delta,
 
 ### Data, money, and crypto
 
-- `@sme/db` exports a global-cached `prisma` singleton (re-exports all Prisma types). Models live in `packages/db/prisma/schema.prisma` (Business, BusinessTransaction, ChatThread/Message, Invoice, Subscription, TaxRecord, Notification, AuditLog, …).
+- `@kozi/db` exports a global-cached `prisma` singleton (re-exports all Prisma types). Models live in `packages/db/prisma/schema.prisma` (Business, BusinessTransaction, ChatThread/Message, Invoice, Subscription, TaxRecord, Notification, AuditLog, …).
 - **Money is `Prisma.Decimal`** in the DB — construct with `new Prisma.Decimal(n)` and `.toString()` over the wire; never round-trip through JS floats.
 - TIN and RDB numbers are **encrypted at rest** with AES-256-GCM (`lib/crypto.ts`, `FIELD_ENCRYPTION_KEY` 32-byte hex). Storage format is base64(iv|tag|ciphertext).
 

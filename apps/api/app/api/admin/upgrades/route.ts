@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 
 /**
  * Pending upgrade requests = SUBSCRIPTION_UPGRADE_REQUESTED audit rows whose

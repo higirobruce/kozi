@@ -37,7 +37,7 @@ export function AdminDashboard() {
       <header className="mb-6">
         <h1 className="font-display text-3xl">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          Snapshot of all SME businesses on the platform.
+          Snapshot of all businesses on the platform.
         </p>
       </header>
 

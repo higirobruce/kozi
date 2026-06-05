@@ -1,4 +1,4 @@
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getSession } from '@/lib/auth/session';
 
 export type CallerContext = { userId: string; businessId: string };

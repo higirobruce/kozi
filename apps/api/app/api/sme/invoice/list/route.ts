@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError, z } from 'zod';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { fromZodError } from '@/lib/api/respond';
 

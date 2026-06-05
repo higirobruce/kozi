@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
 import PDFDocument from 'pdfkit';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { computePLFromTransactions } from '@/lib/sme/pl';
 import { getLoanScoreForBusiness } from '@/lib/sme/loan';
@@ -222,7 +222,7 @@ export async function GET(req: Request) {
     .fontSize(8)
     .fillColor('#666666')
     .text(
-      'Disclaimer: this package summarises records held by SME Finance Assistant. Loan approval is at the sole discretion of the lender. Estimates are not a substitute for advice from a certified accountant or RRA.',
+      'Disclaimer: this package summarises records held by Kozi. Loan approval is at the sole discretion of the lender. Estimates are not a substitute for advice from a certified accountant or RRA.',
       { align: 'center' },
     )
     .fillColor('black');

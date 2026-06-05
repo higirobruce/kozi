@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
-import { Prisma, type InvoiceStatus, type PaymentMethod, prisma } from '@sme/db';
+import { Prisma, type InvoiceStatus, type PaymentMethod, prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { fromZodError, notFound } from '@/lib/api/respond';
 

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { Prisma, prisma, type SubscriptionStatus, type SubscriptionTier } from '@sme/db';
+import { Prisma, prisma, type SubscriptionStatus, type SubscriptionTier } from '@kozi/db';
 
 const FREE_TXN_LIMIT_PER_MONTH = 50;
 const GRACE_DAYS = 3;

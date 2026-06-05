@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
-import { type Prisma, prisma } from '@sme/db';
+import { type Prisma, prisma } from '@kozi/db';
 import { fromZodError } from '@/lib/api/respond';
 
 const Query = z.object({

@@ -2,7 +2,7 @@
  * Dev helper: run one notification job manually (no BullMQ needed). Useful
  * for verifying job logic without booting the full worker.
  *
- * Usage: pnpm --filter @sme/api exec tsx scripts/run-job-once.ts <job>
+ * Usage: pnpm --filter @kozi/api exec tsx scripts/run-job-once.ts <job>
  *   where <job> is one of: monthly-pl-digest | tax-deadline | weekly-revenue | low-margin
  */
 import * as fs from 'node:fs';

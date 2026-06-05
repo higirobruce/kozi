@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getSession } from '@/lib/auth/session';
 import { decryptField } from '@/lib/crypto';
 import { unauthenticated } from '@/lib/api/respond';

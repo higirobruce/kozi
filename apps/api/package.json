@@ -1,5 +1,5 @@
 {
-  "name": "@sme/api",
+  "name": "@kozi/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.88.0",
-    "@sme/db": "workspace:*",
-    "@sme/types": "workspace:*",
+    "@kozi/db": "workspace:*",
+    "@kozi/types": "workspace:*",
     "bullmq": "^5.34.6",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
@@ -30,7 +30,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@sme/config": "workspace:*",
+    "@kozi/config": "workspace:*",
     "@types/node": "^20.14.0",
     "@types/pdfkit": "^0.13.9",
     "@types/react": "^18.3.12",

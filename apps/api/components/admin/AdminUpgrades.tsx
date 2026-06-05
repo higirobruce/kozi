@@ -65,7 +65,7 @@ export function AdminUpgrades() {
       <header className="mb-4">
         <h1 className="font-display text-3xl">Pending upgrades</h1>
         <p className="text-sm text-muted-foreground">
-          Users who tapped &ldquo;Upgrade&rdquo; in the SME app and are still on the Free tier.
+          Users who tapped &ldquo;Upgrade&rdquo; in the Kozi app and are still on the Free tier.
         </p>
       </header>
 

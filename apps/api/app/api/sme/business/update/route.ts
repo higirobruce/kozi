@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getSession } from '@/lib/auth/session';
 import { encryptField } from '@/lib/crypto';
 import { fromZodError, notFound, unauthenticated } from '@/lib/api/respond';

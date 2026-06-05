@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { activatePremium } from '@/lib/sme/subscription';
 import { fromZodError } from '@/lib/api/respond';
 

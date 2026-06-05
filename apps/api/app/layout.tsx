@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SME Finance Assistant',
+  title: 'Kozi',
   description: 'Run your business with clarity — income, expenses, taxes, and loan readiness.',
 };
 

@@ -1,4 +1,4 @@
-import { Prisma, prisma } from '@sme/db';
+import { Prisma, prisma } from '@kozi/db';
 
 const VAT_RATE = 0.18;
 

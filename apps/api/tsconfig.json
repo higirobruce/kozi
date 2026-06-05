@@ -10,8 +10,8 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./*"],
-      "@sme/db": ["../../packages/db/src/index.ts"],
-      "@sme/types": ["../../packages/types/src/index.ts"]
+      "@kozi/db": ["../../packages/db/src/index.ts"],
+      "@kozi/types": ["../../packages/types/src/index.ts"]
     }
   },
   "include": [

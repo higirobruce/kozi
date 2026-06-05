@@ -1,5 +1,5 @@
 import { z, ZodError } from 'zod';
-import { Prisma, prisma } from '@sme/db';
+import { Prisma, prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { resolveCategory } from '@/lib/sme/classifier';
 import { computePL } from '@/lib/sme/pl';

@@ -30,7 +30,7 @@ export async function storeOTP(phone: string, otp: string) {
 export async function sendOTP(phone: string, otp: string): Promise<{ success: true }> {
   const apiKey = process.env.AT_API_KEY;
   const username = process.env.AT_USERNAME;
-  const senderId = process.env.AT_SENDER_ID ?? 'SME-ASST';
+  const senderId = process.env.AT_SENDER_ID ?? 'KOZI';
 
   if (process.env.NODE_ENV === 'development' || !apiKey || !username) {
     console.info(`[DEV] OTP for ${phone}: ${otp}`);
@@ -41,7 +41,7 @@ export async function sendOTP(phone: string, otp: string): Promise<{ success: tr
     const body = new URLSearchParams({
       username,
       to: phone,
-      message: `Your SME Finance Assistant code is ${otp}. It expires in 10 minutes.`,
+      message: `Your Kozi code is ${otp}. It expires in 10 minutes.`,
       from: senderId,
     });
 

@@ -1,4 +1,4 @@
-import { type Business, prisma } from '@sme/db';
+import { type Business, prisma } from '@kozi/db';
 
 export type TaxKind = 'VAT' | 'INCOME_TAX';
 

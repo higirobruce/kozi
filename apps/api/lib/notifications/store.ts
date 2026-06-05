@@ -1,4 +1,4 @@
-import { Prisma, type NotificationKind, prisma } from '@sme/db';
+import { Prisma, type NotificationKind, prisma } from '@kozi/db';
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const PER_WEEK_CAP = 2;

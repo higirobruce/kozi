@@ -1,8 +1,8 @@
 /**
  * SME notification worker.
  *
- * Run via `pnpm --filter @sme/api worker` for local dev, or via PM2 in
- * production: `pm2 start "pnpm --filter @sme/api worker" --name sme-worker`.
+ * Run via `pnpm --filter @kozi/api worker` for local dev, or via PM2 in
+ * production: `pm2 start "pnpm --filter @kozi/api worker" --name sme-worker`.
  *
  * Reads .env.local (Next.js does this implicitly when run via `next dev`,
  * but the worker is a plain tsx process — load env explicitly).

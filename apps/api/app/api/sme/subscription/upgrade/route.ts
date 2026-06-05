@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { SUBSCRIPTION_CONSTANTS } from '@/lib/sme/subscription';
 import { initiateSubscriptionPayment } from '@/lib/payments/momo';

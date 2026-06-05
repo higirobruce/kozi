@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computePLFromTransactions } from './pl';
-import type { Direction, SMECategory } from '@sme/db';
+import type { Direction, SMECategory } from '@kozi/db';
 
 type T = {
   amount: number;

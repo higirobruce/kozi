@@ -1,4 +1,4 @@
-import type { Direction, SMECategory } from '@sme/db';
+import type { Direction, SMECategory } from '@kozi/db';
 
 /**
  * Lightweight keyword classifier for transaction descriptions.

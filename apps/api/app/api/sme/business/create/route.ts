@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
-import { prisma, type BusinessSector } from '@sme/db';
+import { prisma, type BusinessSector } from '@kozi/db';
 import { getSession } from '@/lib/auth/session';
 import { encryptField } from '@/lib/crypto';
 import { redis } from '@/lib/redis';

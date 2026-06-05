@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { computePL } from '@/lib/sme/pl';
 import { getTaxStatus } from '@/lib/sme/tax';

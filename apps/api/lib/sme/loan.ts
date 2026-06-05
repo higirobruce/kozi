@@ -1,4 +1,4 @@
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { computePLFromTransactions } from './pl';
 import { buildTaxStatus } from './tax';
 

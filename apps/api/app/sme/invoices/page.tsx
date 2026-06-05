@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { getSession } from '@/lib/auth/session';
 import { InvoicesPage } from '@/components/invoices/InvoicesPage';
 

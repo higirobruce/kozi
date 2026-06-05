@@ -1,4 +1,4 @@
-import { Prisma, prisma } from '@sme/db';
+import { Prisma, prisma } from '@kozi/db';
 import { computePL } from '@/lib/sme/pl';
 import { createNotification } from '../store';
 

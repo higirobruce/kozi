@@ -1,4 +1,4 @@
-import { type SMECategory, prisma } from '@sme/db';
+import { type SMECategory, prisma } from '@kozi/db';
 
 export type CategoryBreakdown = {
   category: SMECategory;

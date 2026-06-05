@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError, z } from 'zod';
-import { Prisma, prisma } from '@sme/db';
+import { Prisma, prisma } from '@kozi/db';
 import { getCallerContext } from '@/lib/sme/business-context';
 import { resolveCategory } from '@/lib/sme/classifier';
 import { checkPremiumGate } from '@/lib/sme/subscription';

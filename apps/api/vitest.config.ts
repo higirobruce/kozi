@@ -11,8 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
-      '@sme/db': path.resolve(__dirname, '../../packages/db/src/index.ts'),
-      '@sme/types': path.resolve(__dirname, '../../packages/types/src/index.ts'),
+      '@kozi/db': path.resolve(__dirname, '../../packages/db/src/index.ts'),
+      '@kozi/types': path.resolve(__dirname, '../../packages/types/src/index.ts'),
     },
   },
 });

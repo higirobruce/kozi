@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@sme/db';
+import { prisma } from '@kozi/db';
 import { normalizeRwandaPhone } from '@/lib/auth/phone';
 import { verifyOTP } from '@/lib/auth/otp';
 import { signSession } from '@/lib/auth/jwt';

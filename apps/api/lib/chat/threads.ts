@@ -1,4 +1,4 @@
-import { Prisma, prisma } from '@sme/db';
+import { Prisma, prisma } from '@kozi/db';
 
 const MAX_TITLE_LEN = 60;
 
