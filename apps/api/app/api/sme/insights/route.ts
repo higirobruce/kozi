@@ -32,7 +32,8 @@ export async function GET() {
     getLoanScoreForBusiness(business.id),
   ]);
 
-  const nextTax = taxItems[0] ?? null;
+  // Quarter-to-date items are informational; surface the next real obligation.
+  const nextTax = taxItems.find((i) => !i.informational) ?? null;
 
   return NextResponse.json({
     ok: true,

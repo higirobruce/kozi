@@ -9,12 +9,16 @@ type TaxItem = {
   period: string;
   dueDate: string;
   daysUntilDue: number;
-  status: 'PENDING' | 'OVERDUE';
+  status: 'PENDING' | 'OVERDUE' | 'IN_PROGRESS';
   estimatedAmount: number;
   estimateLabel: string;
+  informational?: boolean;
 };
 
 function statusBadge(item: TaxItem) {
+  if (item.status === 'IN_PROGRESS') {
+    return <Badge variant="success">In progress · {item.daysUntilDue} days to deadline</Badge>;
+  }
   if (item.status === 'OVERDUE') {
     return (
       <Badge variant="destructive">
@@ -42,15 +46,19 @@ export function TaxCard({ data }: { data: { items: TaxItem[] } }) {
                 <div>
                   <p className="text-sm font-semibold">
                     {item.type === 'VAT' ? 'VAT' : 'Income tax'} · {item.period}
+                    {item.informational && (
+                      <span className="ml-1 font-normal text-muted-foreground">(current quarter)</span>
+                    )}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Due {new Date(item.dueDate).toLocaleDateString('en-GB')}
+                    {item.informational ? 'Files after' : 'Due'}{' '}
+                    {new Date(item.dueDate).toLocaleDateString('en-GB')}
                   </p>
                 </div>
                 {statusBadge(item)}
               </div>
               <p className="mt-2 text-sm">
-                Estimated amount:{' '}
+                {item.informational ? 'Accrued so far this quarter:' : 'Estimated amount:'}{' '}
                 <span className="font-semibold">{fmtRwf(item.estimatedAmount)}</span>
               </p>
               <p className="mt-1 text-[11px] italic text-muted-foreground">{item.estimateLabel}</p>

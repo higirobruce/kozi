@@ -125,6 +125,9 @@ export function buildTaxGuidanceUserMessage(items: TaxItem[], language: Language
   }
   const lines = items
     .map((i) => {
+      if (i.informational) {
+        return `- ${i.type} for period ${i.period} (CURRENT QUARTER — still open, NOT yet filable, closes before ${i.dueDate.toISOString().slice(0, 10)}): accrued so far ${fmtRwf(i.estimatedAmount)}.`;
+      }
       const days =
         i.daysUntilDue < 0
           ? `${Math.abs(i.daysUntilDue)} days OVERDUE`
@@ -142,6 +145,7 @@ ${lines}
 Respond in ${LANGUAGE_NAMES[language]}.
 - Lead with the most urgent item (overdue first, then nearest deadline).
 - For each item: when it is due, what it is for, and the estimated amount.
+- For any CURRENT QUARTER item, make clear it is accruing and not yet filable — do not present it as a deadline to act on now.
 - Always label estimated amounts as estimates and remind the user to confirm with RRA or their accountant.
 - End with ONE clear next action (e.g. "Open the RRA portal and start the Q1 VAT return now").
 - Keep the whole response under 200 words.`;

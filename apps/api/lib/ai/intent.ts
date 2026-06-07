@@ -19,6 +19,7 @@ const IntentSchema = z.object({
     'TRANSACTION_ENTRY',
     'PL_REQUEST',
     'TAX_QUERY',
+    'FILE_TAX',
     'LOAN_QUERY',
     'INVOICE_REQUEST',
     'CONFIRM',
@@ -32,6 +33,9 @@ const IntentSchema = z.object({
   month: z.number().int().min(1).max(12).nullable().optional(),
   customerName: z.string().nullable().optional(),
   itemsText: z.string().nullable().optional(),
+  // FILE_TAX slots
+  taxType: z.enum(['VAT', 'INCOME_TAX']).nullable().optional(),
+  period: z.string().nullable().optional(),
 });
 
 type RawIntent = z.infer<typeof IntentSchema>;
@@ -48,6 +52,7 @@ export type ClassifiedIntent =
   | { intent: 'TRANSACTION_ENTRY'; transactions: TransactionEntry[] }
   | { intent: 'PL_REQUEST'; year?: number; month?: number }
   | { intent: 'TAX_QUERY' }
+  | { intent: 'FILE_TAX'; taxType?: 'VAT' | 'INCOME_TAX'; period?: string }
   | { intent: 'LOAN_QUERY' }
   | { intent: 'INVOICE_REQUEST'; customerName?: string; itemsText?: string }
   | { intent: 'CONFIRM' }
@@ -83,6 +88,8 @@ function shape(raw: RawIntent): ClassifiedIntent {
         customerName: defined(raw.customerName),
         itemsText: defined(raw.itemsText),
       };
+    case 'FILE_TAX':
+      return { intent: 'FILE_TAX', taxType: defined(raw.taxType), period: defined(raw.period) };
     default:
       return { intent: raw.intent };
   }
@@ -93,7 +100,8 @@ const INTENT_INSTRUCTIONS = `Classify the user's message into ONE intent and ext
 Intents:
 - TRANSACTION_ENTRY: the user is recording money received and/or money spent. A SINGLE message may contain MULTIPLE transactions — emit one entry in \`transactions\` for each. Examples: "I received 50,000 today" (one INBOUND), "Paid rent 80,000" (one OUTBOUND), "I got paid 4M and paid the staff 1.5M" (one INBOUND of 4,000,000 + one OUTBOUND of 1,500,000), "Injije 75,000 from sales" (one INBOUND).
 - PL_REQUEST: the user wants the P&L summary or report. Examples: "Show me April's report", "How was last month?", "Mpabire raporo y'ukwezi".
-- TAX_QUERY: the user is asking about taxes / RRA / VAT / income tax / deadlines.
+- TAX_QUERY: the user is ASKING ABOUT taxes / RRA / VAT / income tax / deadlines or amounts owed. Examples: "How much VAT do I owe?", "When is my tax due?", "Ese mfite umusoro?".
+- FILE_TAX: the user wants to FILE / SUBMIT / DECLARE a tax return to RRA (an action, not a question). Examples: "File my Q1 VAT", "Submit my VAT return", "Declare my income tax for 2025", "Tanga umusoro wanjye wa Q1". Extract: taxType (VAT or INCOME_TAX) if stated; period as "YYYY-Qn" for a VAT quarter (e.g. "2026-Q1") or "YYYY" for an income-tax year (e.g. "2025") if stated. Omit a slot if the user didn't specify it.
 - LOAN_QUERY: the user wants their loan readiness or to apply for a loan. Examples: "Am I ready for a bank loan?", "Nshaka inguzanyo".
 - INVOICE_REQUEST: the user wants to create an invoice. Examples: "Make an invoice for X", "Kora invoice ya BK".
 - CONFIRM: yes / yes please / OK / proceed / Emeza / Yego / Oui. Used in confirmation flows.

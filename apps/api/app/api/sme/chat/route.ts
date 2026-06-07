@@ -4,6 +4,7 @@ import { getCallerContext } from '@/lib/sme/business-context';
 import { resolveCategory } from '@/lib/sme/classifier';
 import { computePL } from '@/lib/sme/pl';
 import { getTaxStatus } from '@/lib/sme/tax';
+import { TaxFilingError, fileTaxDeclaration } from '@/lib/sme/tax-filing';
 import { getLoanScoreForBusiness } from '@/lib/sme/loan';
 import { computeTotals, createInvoice } from '@/lib/sme/invoice';
 import { classifyIntent, type ClassifiedIntent } from '@/lib/ai/intent';
@@ -146,7 +147,9 @@ async function runChatTurn(args: {
       ? `confirmation of ${state.pending.transactions.length} pending ${
           state.pending.transactions.length === 1 ? 'entry' : 'entries'
         }`
-      : 'confirmation of a pending invoice'
+      : state.pending.kind === 'CONFIRM_INVOICE'
+        ? 'confirmation of a pending invoice'
+        : 'confirmation of a pending tax filing'
     : null;
 
   const intent = await classifyIntent({ message, pendingAction: pendingDescription });
@@ -166,6 +169,9 @@ async function runChatTurn(args: {
       break;
     case 'TAX_QUERY':
       await handleTaxQuery({ businessId, language, send });
+      break;
+    case 'FILE_TAX':
+      await handleFileTax({ businessId, intent, state, send });
       break;
     case 'LOAN_QUERY':
       await handleLoanQuery({ businessId, send });
@@ -298,6 +304,54 @@ async function handleConfirm(args: {
     return;
   }
 
+  if (pending.kind === 'CONFIRM_TAX_FILING') {
+    try {
+      const { filing, record } = await fileTaxDeclaration({
+        businessId,
+        taxType: pending.taxType,
+        period: pending.period,
+        amountDeclared: pending.amount,
+      });
+      state.pending = null;
+      send({
+        type: 'card',
+        card: 'TAX_FILED',
+        data: {
+          id: record.id,
+          taxType: pending.taxType,
+          period: pending.period,
+          amount: pending.amount,
+          acknowledgementNo: filing.acknowledgementNo,
+          paymentReference: filing.paymentReference,
+          filedAt: filing.filedAt,
+          stubbed: filing.status === 'STUBBED',
+        },
+      });
+      send({ type: 'state', pending: null });
+      send({
+        type: 'text',
+        text: `Filed your **${pending.taxType === 'VAT' ? 'VAT' : 'income tax'}** return for **${pending.period}**. RRA acknowledgement **${filing.acknowledgementNo}** — quote payment reference **${filing.paymentReference}** to settle${
+          filing.status === 'STUBBED' ? '. (Test environment — no real declaration was filed with RRA.)' : '.'
+        }`,
+      });
+    } catch (err) {
+      state.pending = null;
+      send({ type: 'state', pending: null });
+      if (err instanceof TaxFilingError) {
+        send({
+          type: 'text',
+          text:
+            err.code === 'TIN_REQUIRED'
+              ? 'I need your TIN before filing. Add it in Settings, then try again.'
+              : `I couldn't file that return: ${err.message}`,
+        });
+        return;
+      }
+      throw err;
+    }
+    return;
+  }
+
   if (pending.kind === 'CONFIRM_INVOICE') {
     const business = await prisma.business.findUnique({
       where: { id: businessId },
@@ -388,6 +442,74 @@ async function handleTaxQuery(args: {
     inputTokens: narrative.inputTokens,
     outputTokens: narrative.outputTokens,
     cacheRead: narrative.cacheReadInputTokens,
+  });
+}
+
+async function handleFileTax(args: {
+  businessId: string;
+  intent: Extract<ClassifiedIntent, { intent: 'FILE_TAX' }>;
+  state: ConvState;
+  send: (event: ChatEvent) => void;
+}) {
+  const { businessId, intent, state, send } = args;
+
+  const business = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { id: true, vatRegistered: true, tinNumber: true },
+  });
+  if (!business) throw new Error('BUSINESS_NOT_FOUND');
+
+  if (!business.tinNumber) {
+    send({
+      type: 'text',
+      text: 'Before I can file with RRA I need your TIN on file. Add it in Settings, then ask me again.',
+    });
+    return;
+  }
+
+  if (intent.taxType === 'VAT' && !business.vatRegistered) {
+    send({
+      type: 'text',
+      text: "You're not registered for VAT, so there's no VAT return to file. Update your VAT status in Settings if that's changed.",
+    });
+    return;
+  }
+
+  // Pick the obligation to file: the explicitly named tax, else the most urgent due item.
+  // Quarter-to-date items are awareness-only and never filable, so exclude them.
+  const items = (await getTaxStatus(business)).filter((i) => !i.informational); // sorted by daysUntilDue (most urgent first)
+  const target = intent.taxType ? items.find((i) => i.type === intent.taxType) : items[0];
+  if (!target) {
+    send({
+      type: 'text',
+      text: 'I couldn\'t find a tax obligation to file. Ask "what taxes do I owe?" to see your position first.',
+    });
+    return;
+  }
+
+  const taxType = target.type; // 'VAT' | 'INCOME_TAX'
+  const period = intent.period ?? target.period;
+  const amount = target.estimatedAmount;
+
+  state.pending = { kind: 'CONFIRM_TAX_FILING', taxType, period, amount };
+
+  send({
+    type: 'card',
+    card: 'CONFIRM_TAX_FILING',
+    data: {
+      taxType,
+      period,
+      amount,
+      dueDate: target.dueDate.toISOString(),
+      estimateLabel: target.estimateLabel,
+    },
+  });
+  send({ type: 'state', pending: state.pending.kind });
+  send({
+    type: 'text',
+    text: `Ready to file your **${taxType === 'VAT' ? 'VAT' : 'income tax'}** return for **${period}** — declared amount **${amount.toLocaleString(
+      'en-US',
+    )} RWF** (estimate). Reply **yes** to submit to RRA, or **no** to cancel.`,
   });
 }
 
