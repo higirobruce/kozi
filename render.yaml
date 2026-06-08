@@ -27,12 +27,16 @@ databases:
   - name: kozi-postgres
     databaseName: kozi
     user: kozi
+    # Must match the services' region — internal hostnames only resolve
+    # within the same region.
+    region: frankfurt
     plan: basic-256mb # bump as needed; `free` also available for trials
 
 services:
   # ---- Redis / Key Value (chat session-store + BullMQ queue) ----
   - type: redis
     name: kozi-redis
+    region: frankfurt # co-locate with the services and DB
     plan: starter
     # BullMQ requires that jobs are never evicted under memory pressure.
     maxmemoryPolicy: noeviction
