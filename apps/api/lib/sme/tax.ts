@@ -7,9 +7,15 @@ export type TaxItem = {
   period: string; // e.g. "2026-Q1" or "2025"
   dueDate: Date;
   daysUntilDue: number; // negative if overdue
-  status: 'PENDING' | 'OVERDUE';
+  status: 'PENDING' | 'OVERDUE' | 'IN_PROGRESS';
   estimatedAmount: number; // RWF, rough estimate
   estimateLabel: string; // English caption that must accompany the figure
+  /**
+   * True for quarter-to-date items: VAT accruing on the current, still-open
+   * quarter. These are shown for awareness only — not yet filable, and excluded
+   * from filing flows and deadline reminders.
+   */
+  informational?: boolean;
 };
 
 export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
@@ -87,6 +93,26 @@ export function nextVATPeriod(now: Date): { year: number; quarter: Quarter; due:
   return next ?? { year: y, quarter: cur, due: vatDueDate(y, cur) };
 }
 
+/** The quarter currently in progress (revenue still accruing into it). */
+export function currentQuarter(now: Date): { year: number; quarter: Quarter; due: Date } {
+  const y = now.getUTCFullYear();
+  const q = quarterOf(now.getUTCMonth() + 1);
+  return { year: y, quarter: q, due: vatDueDate(y, q) };
+}
+
+/**
+ * The most recently *completed* quarter — the VAT return a business should be
+ * filing now. Its due date may already have passed (→ OVERDUE).
+ */
+export function lastCompletedQuarter(now: Date): { year: number; quarter: Quarter; due: Date } {
+  const y = now.getUTCFullYear();
+  const cur = quarterOf(now.getUTCMonth() + 1);
+  const order: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4'];
+  const prev = order[(order.indexOf(cur) + 3) % 4]!;
+  const prevYear = cur === 'Q1' ? y - 1 : y;
+  return { year: prevYear, quarter: prev, due: vatDueDate(prevYear, prev) };
+}
+
 export function daysBetween(a: Date, b: Date): number {
   const ms = b.getTime() - a.getTime();
   return Math.floor(ms / (1000 * 60 * 60 * 24));
@@ -96,6 +122,8 @@ export type TaxStatusInput = {
   vatRegistered: boolean;
   estimatedQuarterRevenue: number; // RWF, last completed quarter
   estimatedAnnualProfit: number; // RWF, last completed year
+  /** RWF revenue booked in the current, still-open quarter (drives the QTD estimate). */
+  currentQuarterRevenue?: number;
   now?: Date;
 };
 
@@ -105,17 +133,35 @@ export function buildTaxStatus(input: TaxStatusInput): TaxItem[] {
   const items: TaxItem[] = [];
 
   if (input.vatRegistered) {
-    const { year, quarter, due } = nextVATPeriod(now);
-    const days = daysBetween(now, due);
+    // Filable VAT: the last completed quarter, using that quarter's revenue.
+    const completed = lastCompletedQuarter(now);
+    const days = daysBetween(now, completed.due);
     items.push({
       type: 'VAT',
-      period: `${year}-${quarter}`,
-      dueDate: due,
+      period: `${completed.year}-${completed.quarter}`,
+      dueDate: completed.due,
       daysUntilDue: days,
       status: days < 0 ? 'OVERDUE' : 'PENDING',
       estimatedAmount: Math.round(input.estimatedQuarterRevenue * VAT_RATE),
       estimateLabel: 'Estimate only — final amount = output tax minus input tax. Confirm with RRA.',
     });
+
+    // Quarter-to-date (informational): VAT accruing on the current, still-open
+    // quarter so the user sees it building before the quarter closes.
+    if (input.currentQuarterRevenue && input.currentQuarterRevenue > 0) {
+      const open = currentQuarter(now);
+      const dueIso = open.due.toISOString().slice(0, 10);
+      items.push({
+        type: 'VAT',
+        period: `${open.year}-${open.quarter}`,
+        dueDate: open.due,
+        daysUntilDue: daysBetween(now, open.due),
+        status: 'IN_PROGRESS',
+        estimatedAmount: Math.round(input.currentQuarterRevenue * VAT_RATE),
+        estimateLabel: `Quarter-to-date — VAT accruing on this quarter's sales so far. Not yet filable; ${open.quarter} closes before the ${dueIso} deadline. Final = output minus input VAT.`,
+        informational: true,
+      });
+    }
   }
 
   // Income tax: file by Mar 31 of the year following the tax year.
@@ -160,6 +206,22 @@ async function lastQuarterRevenue(businessId: string, now: Date): Promise<number
   return result._sum.amount ? Number(result._sum.amount.toString()) : 0;
 }
 
+/** Revenue booked in the current, still-open quarter, from its first day up to now. */
+async function currentQuarterRevenueToDate(businessId: string, now: Date): Promise<number> {
+  const months = quarterMonths(quarterOf(now.getUTCMonth() + 1));
+  const start = new Date(Date.UTC(now.getUTCFullYear(), months[0] - 1, 1));
+  const result = await prisma.businessTransaction.aggregate({
+    where: {
+      businessId,
+      direction: 'INBOUND',
+      deletedAt: null,
+      occurredAt: { gte: start, lte: now },
+    },
+    _sum: { amount: true },
+  });
+  return result._sum.amount ? Number(result._sum.amount.toString()) : 0;
+}
+
 async function lastYearProfit(businessId: string, now: Date): Promise<number> {
   const taxYear = now.getUTCFullYear() - 1;
   const start = new Date(Date.UTC(taxYear, 0, 1));
@@ -180,14 +242,16 @@ async function lastYearProfit(businessId: string, now: Date): Promise<number> {
 
 export async function getTaxStatus(business: Pick<Business, 'id' | 'vatRegistered'>) {
   const now = new Date();
-  const [estimatedQuarterRevenue, estimatedAnnualProfit] = await Promise.all([
+  const [estimatedQuarterRevenue, estimatedAnnualProfit, currentQuarterRevenue] = await Promise.all([
     business.vatRegistered ? lastQuarterRevenue(business.id, now) : Promise.resolve(0),
     lastYearProfit(business.id, now),
+    business.vatRegistered ? currentQuarterRevenueToDate(business.id, now) : Promise.resolve(0),
   ]);
   return buildTaxStatus({
     vatRegistered: business.vatRegistered,
     estimatedQuarterRevenue,
     estimatedAnnualProfit,
+    currentQuarterRevenue,
     now,
   });
 }

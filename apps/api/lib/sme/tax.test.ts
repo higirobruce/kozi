@@ -96,6 +96,59 @@ describe('buildTaxStatus', () => {
     expect(items.find((i) => i.type === 'INCOME_TAX')!.status).toBe('OVERDUE');
   });
 
+  it('filable VAT item is the last completed quarter (Q1 on May 10 2026), not the open one', () => {
+    const items = buildTaxStatus({
+      vatRegistered: true,
+      estimatedQuarterRevenue: 1_000_000,
+      estimatedAnnualProfit: 0,
+      now,
+    });
+    const filable = items.find((i) => i.type === 'VAT' && !i.informational)!;
+    expect(filable.period).toBe('2026-Q1');
+    expect(filable.dueDate.toISOString().slice(0, 10)).toBe('2026-04-30');
+    expect(filable.status).toBe('OVERDUE'); // Apr 30 has passed by May 10
+  });
+
+  it('adds an informational quarter-to-date VAT item for the open quarter', () => {
+    const items = buildTaxStatus({
+      vatRegistered: true,
+      estimatedQuarterRevenue: 0,
+      estimatedAnnualProfit: 0,
+      currentQuarterRevenue: 500_000_000, // current quarter (Q2) revenue so far
+      now,
+    });
+    const qtd = items.find((i) => i.informational)!;
+    expect(qtd).toBeDefined();
+    expect(qtd.type).toBe('VAT');
+    expect(qtd.period).toBe('2026-Q2'); // May 10 → Q2 is the open quarter
+    expect(qtd.status).toBe('IN_PROGRESS');
+    expect(qtd.estimatedAmount).toBe(90_000_000); // 18% of 500M
+    expect(qtd.dueDate.toISOString().slice(0, 10)).toBe('2026-07-31');
+    expect(qtd.estimateLabel.toLowerCase()).toContain('quarter-to-date');
+  });
+
+  it('omits the quarter-to-date item when the open quarter has no revenue', () => {
+    const items = buildTaxStatus({
+      vatRegistered: true,
+      estimatedQuarterRevenue: 1_000_000,
+      estimatedAnnualProfit: 0,
+      currentQuarterRevenue: 0,
+      now,
+    });
+    expect(items.some((i) => i.informational)).toBe(false);
+  });
+
+  it('omits the quarter-to-date item for non-VAT-registered businesses', () => {
+    const items = buildTaxStatus({
+      vatRegistered: false,
+      estimatedQuarterRevenue: 0,
+      estimatedAnnualProfit: 0,
+      currentQuarterRevenue: 500_000_000,
+      now,
+    });
+    expect(items.some((i) => i.informational)).toBe(false);
+  });
+
   it('every VAT/income-tax item carries an estimateLabel', () => {
     const items = buildTaxStatus({
       vatRegistered: true,

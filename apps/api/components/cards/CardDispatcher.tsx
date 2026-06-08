@@ -7,6 +7,8 @@ import { InvoicePreviewCard } from './InvoicePreviewCard';
 import { ConfirmTxnCard } from './ConfirmTxnCard';
 import { TxnSavedCard } from './TxnSavedCard';
 import { InvoiceSavedCard } from './InvoiceSavedCard';
+import { ConfirmTaxFilingCard } from './ConfirmTaxFilingCard';
+import { TaxFiledCard } from './TaxFiledCard';
 import type { ChatCard } from '@/lib/chat/types';
 
 export function CardDispatcher({
@@ -46,6 +48,18 @@ export function CardDispatcher({
     case 'INVOICE_SAVED':
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return <InvoiceSavedCard data={card.data as any} />;
+    case 'CONFIRM_TAX_FILING':
+      return (
+        <ConfirmTaxFilingCard
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          data={card.data as any}
+          onAction={onAction}
+          actionsDisabled={actionsDisabled}
+        />
+      );
+    case 'TAX_FILED':
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return <TaxFiledCard data={card.data as any} />;
     default:
       return null;
   }

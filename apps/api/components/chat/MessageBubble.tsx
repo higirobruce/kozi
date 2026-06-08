@@ -55,11 +55,13 @@ export function MessageBubble({
 }) {
   const isAgent = message.role === 'agent';
 
-  // A transaction batch confirms as a unit, so only one Save/Cancel pair is
-  // shown — on the last CONFIRM_TXN card. (MessageBubble only receives
-  // `onAction` at all for the latest message, so older cards are never live.)
+  // Confirm cards (a transaction batch, or a tax filing) carry their own
+  // Save/Cancel pair. A transaction batch confirms as a unit, so only the last
+  // such card is live. (MessageBubble only receives `onAction` at all for the
+  // latest message, so older cards are never live.)
+  const isActionable = (kind: string) => kind === 'CONFIRM_TXN' || kind === 'CONFIRM_TAX_FILING';
   const lastConfirmIdx = message.cards.reduce(
-    (last, c, i) => (c.kind === 'CONFIRM_TXN' ? i : last),
+    (last, c, i) => (isActionable(c.kind) ? i : last),
     -1,
   );
 

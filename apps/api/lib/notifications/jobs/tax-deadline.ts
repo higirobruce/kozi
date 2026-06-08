@@ -18,6 +18,8 @@ export async function runTaxDeadlineWarnings(): Promise<{ created: number }> {
   for (const b of businesses) {
     const items = await getTaxStatus(b);
     for (const item of items) {
+      // Quarter-to-date items aren't filable yet — no deadline reminder for them.
+      if (item.informational) continue;
       const isOverdue = item.daysUntilDue < 0;
       const isAlertDay = ALERT_THRESHOLDS.includes(item.daysUntilDue);
       if (!isOverdue && !isAlertDay) continue;

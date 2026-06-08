@@ -5,7 +5,9 @@ export type CardKind =
   | 'CONFIRM_TXN'
   | 'TXN_SAVED'
   | 'INVOICE_PREVIEW'
-  | 'INVOICE_SAVED';
+  | 'INVOICE_SAVED'
+  | 'CONFIRM_TAX_FILING'
+  | 'TAX_FILED';
 
 export type ChatCard = { kind: CardKind; data: unknown };
 

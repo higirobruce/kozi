@@ -30,6 +30,13 @@ export type PendingAction =
       kind: 'CONFIRM_INVOICE';
       customerName: string;
       items: Array<{ description: string; qty: number; unitPrice: number }>;
+    }
+  | {
+      // A tax declaration awaiting a single yes/no confirmation before filing to RRA.
+      kind: 'CONFIRM_TAX_FILING';
+      taxType: 'VAT' | 'INCOME_TAX';
+      period: string;
+      amount: number;
     };
 
 function key(userId: string) {

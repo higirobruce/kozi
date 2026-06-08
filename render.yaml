@@ -1,0 +1,128 @@
+# Render Blueprint for Kozi (SME Finance Assistant)
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Provisions four resources that mirror the VPS/PM2 design:
+#   - kozi-postgres   managed PostgreSQL
+#   - kozi-redis      managed Key Value (Redis) for chat session-state + BullMQ
+#   - kozi-web        Next.js app (serves the whole product + SSE chat)
+#   - kozi-worker     BullMQ notification worker (scripts/worker.ts)
+#
+# First-time setup:
+#   1. Push this file, then in Render: New → Blueprint → pick this repo.
+#   2. Fill the secrets marked `sync: false` in the dashboard (see notes below).
+#   3. Web + Worker are paid service types on Render (no free tier for workers);
+#      Postgres/Key Value have free tiers with limits.
+#
+# Secrets to set manually after the blueprint is created (sync: false):
+#   - ANTHROPIC_API_KEY        from console.anthropic.com  (required)
+#   - FIELD_ENCRYPTION_KEY     `openssl rand -hex 32` — 32-byte hex, NEVER change
+#                              once TIN/RDB data is encrypted, or it becomes unreadable
+#   - APP_URL                  the service's public URL once known, e.g.
+#                              https://kozi-web.onrender.com (or your custom domain)
+#   - AT_API_KEY / AT_USERNAME / AT_SENDER_ID   real OTP SMS (optional; without
+#                              them OTP only logs server-side)
+#   - MTN_MOMO_*               only when wiring live MoMo (optional)
+
+databases:
+  - name: kozi-postgres
+    databaseName: kozi
+    user: kozi
+    plan: basic-256mb # bump as needed; `free` also available for trials
+
+services:
+  # ---- Redis / Key Value (chat session-store + BullMQ queue) ----
+  - type: redis
+    name: kozi-redis
+    plan: starter
+    # BullMQ requires that jobs are never evicted under memory pressure.
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # empty = only reachable from other Render services (private)
+
+  # ---- Web app (Next.js: product UI, REST, SSE chat) ----
+  - type: web
+    name: kozi-web
+    runtime: node
+    plan: starter
+    region: frankfurt # closest Render region to Rwanda; adjust to taste
+    healthCheckPath: /
+    # corepack picks up pnpm@10 from package.json's packageManager field.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @kozi/db exec prisma generate &&
+      pnpm --filter @kozi/api build
+    # Run DB migrations before each deploy goes live (requires a paid instance;
+    # on free tiers, drop this and run `prisma migrate deploy` manually).
+    preDeployCommand: pnpm --filter @kozi/db exec prisma migrate deploy
+    # Bind Render's injected $PORT (the package start script hardcodes 3001).
+    startCommand: pnpm --filter @kozi/api exec next start -p $PORT
+    envVars:
+      - fromGroup: kozi-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kozi-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: kozi-redis
+          type: redis
+          property: connectionString
+      - key: APP_URL
+        sync: false # set to the web service's public URL after first deploy
+
+  # ---- Background worker (BullMQ cron jobs + queue processing) ----
+  - type: worker
+    name: kozi-worker
+    runtime: node
+    plan: starter
+    region: frankfurt
+    # The worker runs via tsx and only needs the Prisma client generated.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @kozi/db exec prisma generate
+    startCommand: pnpm --filter @kozi/api worker
+    envVars:
+      - fromGroup: kozi-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kozi-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: kozi-redis
+          type: redis
+          property: connectionString
+
+# Shared, non-resource env vars referenced by both services.
+envVarGroups:
+  - name: kozi-shared
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '20'
+      - key: TZ
+        value: Africa/Kigali
+      # Generated once by Render, then synced to both services.
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: ADMIN_KEY
+        generateValue: true
+      # Secrets — fill these in the dashboard.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FIELD_ENCRYPTION_KEY
+        sync: false
+      - key: AT_API_KEY
+        sync: false
+      - key: AT_USERNAME
+        sync: false
+      - key: AT_SENDER_ID
+        sync: false
+      - key: MTN_MOMO_SUBSCRIPTION_KEY
+        sync: false
+      - key: MTN_MOMO_API_USER
+        sync: false
+      - key: MTN_MOMO_API_KEY
+        sync: false
