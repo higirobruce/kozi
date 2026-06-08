@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@kozi/db';
 
+// Queries the DB per request — must never be prerendered at build time.
+export const dynamic = 'force-dynamic';
+
 /**
  * Pending upgrade requests = SUBSCRIPTION_UPGRADE_REQUESTED audit rows whose
  * user's current subscription is *not* premium. Once the admin activates the
