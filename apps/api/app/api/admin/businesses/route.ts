@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { Prisma, prisma } from '@kozi/db';
 
+// Queries the DB per request — must never be prerendered at build time.
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
