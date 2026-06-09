@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BrandMark } from '@/components/shell/BrandMark';
 
-type Step = 'phone' | 'code';
+type Step = 'phone' | 'code' | 'review';
 
 export function LoginForm() {
   const router = useRouter();
@@ -16,6 +16,7 @@ export function LoginForm() {
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
+  const [otp, setOtp] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -33,7 +34,10 @@ export function LoginForm() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error ?? 'Failed to send code');
       setHint(json.devHint ?? null);
+      setOtp(json.otp ?? null);
       setPhone(json.phone ?? phone);
+      // Beta: prefill the code we were handed so testers can just confirm.
+      if (json.otp) setCode(json.otp);
       setStep('code');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error');
@@ -42,8 +46,7 @@ export function LoginForm() {
     }
   }
 
-  async function verifyOtp(e: FormEvent) {
-    e.preventDefault();
+  async function verifyOtp() {
     setSubmitting(true);
     setError(null);
     try {
@@ -64,21 +67,24 @@ export function LoginForm() {
     }
   }
 
+  const subtitle =
+    step === 'phone'
+      ? 'Enter your Rwandan mobile number to receive a verification code.'
+      : step === 'code'
+        ? `Enter the 6-digit code we sent to ${phone}`
+        : 'Check your details before signing in.';
+
   return (
     <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/40 bg-surface-soft/50 p-8 ring-soft backdrop-blur">
       <div className="flex flex-col items-center gap-3 text-center">
         <BrandMark />
         <div className="space-y-1">
           <h1 className="font-display text-2xl">Sign in</h1>
-          <p className="text-sm text-foreground/65">
-            {step === 'phone'
-              ? 'Enter your Rwandan mobile number to receive a verification code.'
-              : `Enter the 6-digit code we sent to ${phone}`}
-          </p>
+          <p className="text-sm text-foreground/65">{subtitle}</p>
         </div>
       </div>
 
-      {step === 'phone' ? (
+      {step === 'phone' && (
         <form onSubmit={sendOtp} className="space-y-3">
           <Input
             type="tel"
@@ -93,8 +99,24 @@ export function LoginForm() {
             {submitting ? 'Sending…' : 'Send code'}
           </Button>
         </form>
-      ) : (
-        <form onSubmit={verifyOtp} className="space-y-3">
+      )}
+
+      {step === 'code' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (code.length === 6) setStep('review');
+          }}
+          className="space-y-3"
+        >
+          {otp && (
+            <div className="rounded-2xl border border-accent/30 bg-accent/10 px-3 py-2 text-center">
+              <p className="text-[11px] uppercase tracking-wide text-accent-foreground/70">
+                Beta — your code
+              </p>
+              <p className="font-mono text-lg tracking-[0.3em] text-accent-foreground">{otp}</p>
+            </div>
+          )}
           <Input
             type="text"
             inputMode="numeric"
@@ -106,8 +128,8 @@ export function LoginForm() {
             required
             autoFocus
           />
-          <Button type="submit" disabled={submitting || code.length !== 6} className="w-full">
-            {submitting ? 'Verifying…' : 'Verify and continue'}
+          <Button type="submit" disabled={code.length !== 6} className="w-full">
+            Continue
           </Button>
           <button
             type="button"
@@ -119,12 +141,37 @@ export function LoginForm() {
         </form>
       )}
 
+      {step === 'review' && (
+        <div className="space-y-4">
+          <dl className="space-y-2 rounded-2xl border border-border/40 bg-background/40 p-4 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">Phone</dt>
+              <dd className="font-medium">{phone}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">Code</dt>
+              <dd className="font-mono tracking-[0.2em]">{code}</dd>
+            </div>
+          </dl>
+          <Button onClick={verifyOtp} disabled={submitting} className="w-full">
+            {submitting ? 'Signing in…' : 'Confirm and sign in'}
+          </Button>
+          <button
+            type="button"
+            onClick={() => setStep('code')}
+            className="block w-full text-center text-xs text-muted-foreground hover:underline"
+          >
+            ← go back to edit
+          </button>
+        </div>
+      )}
+
       {error && (
         <p className="rounded-2xl border border-destructive/30 bg-destructive/15 px-3 py-2 text-xs text-destructive-foreground">
           {error}
         </p>
       )}
-      {hint && step === 'code' && (
+      {hint && step !== 'phone' && (
         <p className="rounded-2xl border border-accent/30 bg-accent/10 px-3 py-2 text-[11px] text-accent-foreground">
           {hint}
         </p>

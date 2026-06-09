@@ -108,6 +108,10 @@ envVarGroups:
         value: '20'
       - key: TZ
         value: Africa/Kigali
+      # Beta: surface the OTP in the /otp/send response + on the login screen
+      # (SMS isn't wired yet). Set to "false" once Africa's Talking is configured.
+      - key: BETA_SHOW_OTP
+        value: "true"
       # Generated once by Render, then synced to both services.
       - key: NEXTAUTH_SECRET
         generateValue: true

@@ -25,7 +25,7 @@ type State = {
   vatRegistered: boolean | null;
 };
 
-type Step = 'name' | 'sector' | 'rdb' | 'tin' | 'vat' | 'submitting';
+type Step = 'name' | 'sector' | 'rdb' | 'tin' | 'vat' | 'review' | 'submitting';
 
 const SECTORS: Array<{ value: Sector; label: string; icon: React.ElementType }> = [
   { value: 'TRADE', label: 'Retail / Trade', icon: ShoppingBag },
@@ -69,7 +69,7 @@ export function OnboardingFlow() {
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error');
-      setStep('vat');
+      setStep('review');
     }
   }
 
@@ -177,9 +177,8 @@ export function OnboardingFlow() {
             <Button
               type="button"
               onClick={() => {
-                const next = { ...state, vatRegistered: true };
-                setState(next);
-                void submit(next);
+                setState((s) => ({ ...s, vatRegistered: true }));
+                setStep('review');
               }}
             >
               Yes, VAT-registered
@@ -188,19 +187,54 @@ export function OnboardingFlow() {
               type="button"
               variant="secondary"
               onClick={() => {
-                const next = { ...state, vatRegistered: false };
-                setState(next);
-                void submit(next);
+                setState((s) => ({ ...s, vatRegistered: false }));
+                setStep('review');
               }}
             >
               No
             </Button>
           </div>
+        </Bubble>
+      )}
+
+      {step === 'review' && (
+        <Bubble prompt="Does this look right? You can go back and change anything before we set up your business.">
+          <dl className="divide-y divide-border/40 rounded-xl border border-border/40 bg-background/40 text-sm">
+            <ReviewRow label="Business name" value={state.name} onEdit={() => setStep('name')} />
+            <ReviewRow
+              label="Sector"
+              value={SECTORS.find((s) => s.value === state.sector)?.label ?? '—'}
+              onEdit={() => setStep('sector')}
+            />
+            <ReviewRow
+              label="RDB number"
+              value={state.rdbNumber.trim() || 'Not provided'}
+              onEdit={() => setStep('rdb')}
+            />
+            <ReviewRow
+              label="TIN"
+              value={state.tinNumber.trim() || 'Not provided'}
+              onEdit={() => setStep('tin')}
+            />
+            <ReviewRow
+              label="VAT-registered"
+              value={state.vatRegistered ? 'Yes' : 'No'}
+              onEdit={() => setStep('vat')}
+            />
+          </dl>
           {error && (
             <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
             </p>
           )}
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" className="flex-1" onClick={() => setStep('vat')}>
+              ← Back
+            </Button>
+            <Button type="button" className="flex-1" onClick={() => void submit(state)}>
+              Confirm &amp; create
+            </Button>
+          </div>
         </Bubble>
       )}
 
@@ -245,6 +279,32 @@ function BubbleForm({
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+function ReviewRow({
+  label,
+  value,
+  onEdit,
+}: {
+  label: string;
+  value: string;
+  onEdit: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="truncate font-medium">{value}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="shrink-0 text-xs text-muted-foreground hover:underline"
+      >
+        Edit
+      </button>
+    </div>
   );
 }
 
