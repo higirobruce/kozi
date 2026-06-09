@@ -33,9 +33,15 @@ export async function POST(req: Request) {
   await storeOTP(phone, otp);
   await sendOTP(phone, otp);
 
+  // Beta: SMS delivery isn't wired up yet, so surface the OTP to the client so
+  // testers can sign in. Turn this off later by setting BETA_SHOW_OTP=false
+  // (e.g. once Africa's Talking is configured).
+  const exposeOtp = process.env.BETA_SHOW_OTP !== 'false';
+
   return NextResponse.json({
     ok: true,
     phone,
+    otp: exposeOtp ? otp : undefined,
     devHint:
       process.env.NODE_ENV === 'development' ? 'Use 123456 or check server logs.' : undefined,
   });
