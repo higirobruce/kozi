@@ -27,6 +27,9 @@ type State = {
 
 type Step = 'name' | 'sector' | 'rdb' | 'tin' | 'vat' | 'review' | 'submitting';
 
+// Linear order used to step backwards. 'submitting' is excluded (not navigable).
+const STEP_ORDER: Step[] = ['name', 'sector', 'rdb', 'tin', 'vat', 'review'];
+
 const SECTORS: Array<{ value: Sector; label: string; icon: React.ElementType }> = [
   { value: 'TRADE', label: 'Retail / Trade', icon: ShoppingBag },
   { value: 'SERVICE', label: 'Services', icon: Wrench },
@@ -47,6 +50,13 @@ export function OnboardingFlow() {
     vatRegistered: null,
   });
   const [error, setError] = useState<string | null>(null);
+
+  const canGoBack = step !== 'name' && step !== 'submitting';
+  function goBack() {
+    setError(null);
+    const idx = STEP_ORDER.indexOf(step);
+    if (idx > 0) setStep(STEP_ORDER[idx - 1]!);
+  }
 
   async function submit(final: State) {
     setStep('submitting');
@@ -75,6 +85,16 @@ export function OnboardingFlow() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col gap-5 px-4 py-12">
+      {canGoBack && (
+        <button
+          type="button"
+          onClick={goBack}
+          className="self-start text-sm text-muted-foreground hover:underline"
+        >
+          ← Back
+        </button>
+      )}
+
       <header className="flex flex-col items-center gap-3 text-center">
         <BrandMark />
         <div>
@@ -227,14 +247,9 @@ export function OnboardingFlow() {
               {error}
             </p>
           )}
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setStep('vat')}>
-              ← Back
-            </Button>
-            <Button type="button" className="flex-1" onClick={() => void submit(state)}>
-              Confirm &amp; create
-            </Button>
-          </div>
+          <Button type="button" className="w-full" onClick={() => void submit(state)}>
+            Confirm &amp; create
+          </Button>
         </Bubble>
       )}
 
